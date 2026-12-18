@@ -1,17 +1,21 @@
-# 10 High-Craft UI Transitions
+# 20 High-Craft UI Transitions
 
-A reference for the ten micro-interactions from the reel "10 High Craft
-Transitions AI Won't Do Unless You Ask" (@theecommguy). Each entry covers
-what the effect looks like, why it feels good, how it's built at a high
-level, and where it could fit on this portfolio site.
+A reference for the micro-interactions from the two-part reel series
+"10 High Craft Transitions AI Won't Do Unless You Ask" (@theecommguy) —
+items 1–10 from part one, 11–20 from part two. Each entry covers what the
+effect looks like, why it feels good, how it's built at a high level, and
+where it could fit on this portfolio site. The short list of the ones worth
+actually adding here is at the bottom.
 
-A shared rule across all ten: they animate **real state** (on/off, loading,
-selected, deleting) rather than decorating for its own sake. That's what
-separates "high craft" from "busy". This site's motion system already
-follows that rule — see the `--t-*` and `--ease-*` tokens in `style.css` —
-so any of these can be added with the tokens that exist.
+A shared rule across all twenty: they animate **real state** (on/off,
+loading, selected, deleting) rather than decorating for its own sake.
+That's what separates "high craft" from "busy". This site's motion system
+already follows that rule — see the `--t-*` and `--ease-*` tokens in
+`style.css` — so any of these can be added with the tokens that exist.
 
 ---
+
+# Part 1
 
 ## 1) Toggle squash
 
@@ -215,6 +219,269 @@ triggered by a class toggle.
 
 **On this site:** If the feature-log pages ever get reactions, this is the
 one to use.
+
+---
+
+# Part 2
+
+No duplicates of part 1 in here — two entries are close cousins of part-1
+patterns, and each of those says exactly how it differs.
+
+## 11) Dark mode wipe
+
+**What you see:** Flipping the theme toggle doesn't swap the colors in one
+frame — the dark theme spreads across the page as a growing ink blot from
+the toggle itself ("Same page, new mood"), swallowing the light theme as
+it goes.
+
+**Why it feels good:** The whole page changing at once is a jolt; a wipe
+gives the change a direction and an origin, so your eye follows it instead
+of re-reading the page. It makes the biggest visual change on the site
+feel intentional.
+
+**How it's built:** The modern way is the View Transitions API:
+`document.startViewTransition(() => setTheme())`, then animate the new
+snapshot's `clip-path` from a tiny circle at the toggle's coordinates to
+one large enough to cover the viewport. Fallback for other browsers is
+simply the instant swap.
+
+**Not a duplicate of #1 (Toggle squash):** that one animates the switch
+*control* itself; this one animates what the switch *does to the page*.
+They compose — a real product would use both.
+
+**On this site:** The best fit in either reel. The theme toggle already
+exists in both navs; this upgrades `toggleTheme()` without touching any
+other code path.
+
+---
+
+## 12) Number odometer
+
+**What you see:** A stat (1,248 → 3,905 → 12,640) doesn't blink to its new
+value — each digit rolls vertically like a mechanical odometer or airport
+departure board, and digits that don't change stay still.
+
+**Why it feels good:** Rolling digits show that the number *moved*, and
+roughly how far. A blink says "new number"; a roll says "it grew" — which
+is the actual story a stat is telling.
+
+**How it's built:** Each digit is a vertical strip of 0–9 inside an
+element with `overflow: hidden`; changing a digit translates its strip to
+the new row. CSS-only versions exist now too (`@property` + transitioning
+a registered custom property on a counter).
+
+**On this site:** The self-computing job durations in the Experience box
+(`data-span-from` spans) are the natural home — roll the numbers in when
+the section first reveals, then they sit still.
+
+---
+
+## 13) Text decode
+
+**What you see:** A headline arrives as scrambled glyphs
+(`Details m*Xe the prod\52`) and resolves character by character into the
+real sentence ("Details make the product"), left to right.
+
+**Why it feels good:** It gives a line of text a moment of arrival without
+moving anything — the layout is stable the whole time, only the characters
+settle. Reads as terminal/hacker texture, so it suits mono/technical
+brands.
+
+**How it's built:** JS replaces each character with random glyphs for a
+few frames, locking in the real character on a stagger from the left.
+Hold width steady with a monospace font or `ch`-based sizing so the line
+doesn't jitter. Run it once per page load at most, and skip it entirely
+under reduced motion.
+
+**On this site:** The mono uppercase eyebrows ("BROWSE MY RECENT", "GET TO
+KNOW MORE") already speak this visual language — decoding them on first
+reveal would fit. One-shot only; decoding on every scroll would get old
+fast.
+
+---
+
+## 14) Drag lift
+
+**What you see:** Dragging a row in a to-do list ("Write the script",
+"Record the voice"…) lifts it — it grows a shadow, scales up a touch, and
+tilts slightly with the drag — while the other rows slide apart to make
+room, and it settles back flat when dropped.
+
+**Why it feels good:** The lift answers "which one am I holding?" with
+physics instead of a highlight color. Depth = picked up; the parting rows
+show where it will land before you commit.
+
+**How it's built:** On drag start, apply `scale(1.03)`, a larger
+`box-shadow`, and a degree or two of `rotate` to the dragged row; animate
+the siblings' `transform: translateY` as the drop target changes (FLIP
+technique). The row never leaves the DOM — everything is transforms.
+
+**On this site:** Nothing is reorderable here — toolbox only.
+
+---
+
+## 15) Avatar fan-out
+
+**What you see:** A tight overlapping stack of avatars spreads apart on
+hover so each face is fully visible, each one popping slightly as the fan
+opens, then tucks back together.
+
+**Why it feels good:** The stack says "a group"; the fan answers "who,
+exactly" without a click or a tooltip list. Information on approach,
+tucked away at rest.
+
+**How it's built:** Avatars overlap via negative `margin-left`; on
+container hover, transition each avatar's `translateX` outward with a tiny
+stagger. Pure CSS.
+
+**On this site:** No avatar groups — toolbox only. (The nearest analogue,
+fanning out a project's tech icons, would be decoration rather than
+information, which is the wrong reason.)
+
+---
+
+## 16) Toast stack
+
+**What you see:** Notifications ("Upload complete", "New comment",
+"Changes saved") don't pile up in a column — new ones land on top while
+older ones scale down and peek out behind, like a deck of cards; the stack
+expands on hover.
+
+**Why it feels good:** Three stacked toasts occupy the space of one, so
+feedback never buries the UI. The depth also encodes recency — front is
+newest, no timestamps needed.
+
+**How it's built:** Toasts are absolutely positioned in the same corner;
+each toast's index drives `translateY(-index * 8px) scale(1 - index *
+0.05)` plus decreasing opacity. On hover, re-lay them out into a list.
+(Sonner popularised this pattern.)
+
+**On this site:** No notifications today. The one future fit: a "copied!"
+toast if the contact email ever gets a copy button.
+
+---
+
+## 17) Swipe actions
+
+**What you see:** Swiping a list row sideways slides it over to reveal
+action buttons underneath — Archive (blue), Delete (red) — and the row
+springs back if released early.
+
+**Why it feels good:** Actions live inside the item they act on, hidden
+until the gesture asks for them — no row of buttons cluttering every item.
+The spring-back makes it explorable without commitment.
+
+**How it's built:** Pointer events track horizontal drag and translate the
+row; the buttons sit in a layer beneath. Past a threshold, snap open to
+the buttons' width; otherwise animate back to zero. Needs
+`touch-action: pan-y` so vertical scrolling still works.
+
+**Not a duplicate of #2 (Hold to confirm):** both guard destructive
+actions, but hold-to-confirm stretches *time* (keep pressing) while swipe
+actions stretch *space* (pull to reveal, then tap). Swipe suits lists;
+hold suits a single prominent button.
+
+**On this site:** No managed lists — toolbox only.
+
+---
+
+## 18) Checkmark draw
+
+**What you see:** On success, a circle draws itself around the point, then
+the check stroke draws through it — the mark is *written*, not stamped.
+
+**Why it feels good:** A drawn check has a beginning and an end, which
+mirrors "we finished something". It's the difference between a receipt
+printing and one being slapped down.
+
+**How it's built:** SVG `<circle>` and `<path>`, each animated with the
+classic `stroke-dasharray` / `stroke-dashoffset` trick — set the dash to
+the path's length and transition the offset to 0. Stagger the check to
+start as the circle completes. Pure CSS once the class lands.
+
+**On this site:** The success state for a future contact form, and the
+natural partner to #6 (Button to progress) — progress fills, then the
+check draws.
+
+---
+
+## 19) Carousel depth
+
+**What you see:** A card carousel (Orbit, Tide, Bloom, Halo) where the
+active card stands front and center at full size while neighbours shrink,
+dim, and tuck behind its edges; advancing swaps roles smoothly.
+
+**Why it feels good:** Flat carousels make every card equal, so none feels
+chosen. Depth gives the active card obvious priority while keeping
+the neighbours visible as a "there's more" cue.
+
+**How it's built:** Each card's offset from the active index drives
+`translateX`, `scale`, `opacity`, and `z-index`; one transition on
+`transform` animates the role swap. (CSS `scroll-driven` animations can
+now do a scroll-linked version without JS.)
+
+**On this site:** Could present the six project cards on phones, but it
+hides all but one project at a time — the current grid serves a resume's
+"show everything" job better. Noted, not recommended.
+
+---
+
+## 20) Delete collapse
+
+**What you see:** Deleting a row doesn't leave a hole — the row shrinks
+and fades, and the list closes the gap in one continuous motion, so the
+list is visibly *rearranging* rather than re-rendering.
+
+**Why it feels good:** Objects in the real world don't blink out of
+existence. The collapse confirms exactly which item left and keeps your
+place in the list while everything settles.
+
+**How it's built:** Animate the leaving row to `opacity: 0; scale: 0.95`
+and its `height`/`margin` to 0 (or grid-template-rows 1fr→0fr), remove it
+from the DOM on `transitionend`. The height animation is what pulls the
+siblings up smoothly.
+
+**Not a duplicate of #2 (Hold to confirm):** hold-to-confirm is *before*
+the delete (the decision); this is *after* it (the consequence). A crafted
+delete flow chains them: hold fills → row collapses.
+
+**On this site:** Nothing deletable — toolbox only.
+
+---
+
+# Which of these fit this portfolio
+
+The honest shortlist, best fit first. "Fit" means the site already has the
+state the transition animates — nothing here requires inventing a feature
+to justify an animation.
+
+**Worth adding:**
+
+1. **Dark mode wipe (#11)** — the theme toggle exists in both navs; this
+   is the single highest-impact upgrade in either reel.
+2. **Magnetic button (#3)** — the hero's "Download CV" button, desktop
+   only (`hover: hover`). One button, once.
+3. **Origin-aware menu (#7)** — the hamburger menu: scale it open from the
+   icon's corner instead of today's slide.
+4. **Number odometer (#12)** — roll the computed job-duration numbers in
+   when the Experience section first reveals.
+5. **Toggle squash (#1)** — press-squash on the theme/weather icon
+   buttons; the site's `:active { scale: 0.96 }` is already 80% of it.
+6. **Skeleton handoff (#5)** — upgrade the Cuh Golf preview's plain
+   felt-green backing to a shimmering phone-shaped skeleton while the
+   iframe loads.
+7. **Text decode (#13)** — the mono section eyebrows, once per page load,
+   skipped under reduced motion. The most "flavor" and least "function"
+   of the list, so it goes last.
+
+**Only if the feature arrives first:** tap pill glide (#4) needs project
+filter tabs; button-to-progress (#6) + checkmark draw (#18) need a contact
+form; toast stack (#16) needs a copy-email button; liquid heart (#10)
+needs reactions on the feature logs.
+
+**No home here (toolbox only):** hold to confirm (#2), search expand (#8),
+velocity tilt (#9), drag lift (#14), avatar fan-out (#15), swipe actions
+(#17), carousel depth (#19), delete collapse (#20).
 
 ---
 
