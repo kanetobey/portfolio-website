@@ -50,7 +50,7 @@
             <button
               type="button"
               class="theme-toggle"
-              onclick="toggleTheme()"
+              onclick="toggleTheme(event)"
               aria-label="Switch between light and dark mode"
             >
                 <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
@@ -82,7 +82,7 @@
         <button
           type="button"
           class="theme-toggle"
-          onclick="toggleTheme()"
+          onclick="toggleTheme(event)"
           aria-label="Switch between light and dark mode"
         >
             <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
@@ -137,8 +137,8 @@
             <h1 class="title">Kane Tobey</h1>
             <p class="section__text__p2">Information Technology Professional</p>
             <div class="btn-container">
-                <button 
-                class="btn btn-color-2"
+                <button
+                class="btn btn-color-2 btn-magnetic"
                 onclick="window.open('./assets/ResumeProfile.pdf')"
                 >
                 Download CV

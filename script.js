@@ -13,12 +13,63 @@ function toggleMenu() {
 // The starting theme is set by the inline script in index.html so the page
 // never paints the wrong one first. This only handles clicks after that.
 
-function toggleTheme() {
-    const root = document.documentElement;
-    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    root.setAttribute("data-theme", next);
+function applyTheme(next) {
+    document.documentElement.setAttribute("data-theme", next);
     localStorage.setItem("theme", next);
     syncThemeColor(next);
+}
+
+// The new theme sweeps out of the toggle that was clicked as a growing
+// circle (a "dark mode wipe") instead of swapping in one frame. Browsers
+// without the View Transitions API, and visitors who prefer reduced
+// motion, get the instant swap they always had.
+function toggleTheme(event) {
+    const next =
+        document.documentElement.getAttribute("data-theme") === "dark"
+            ? "light"
+            : "dark";
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!document.startViewTransition || reduced) {
+        applyTheme(next);
+        return;
+    }
+
+    // the circle grows from the center of whichever toggle was pressed
+    let x = window.innerWidth / 2;
+    let y = 0;
+    const btn = event && event.currentTarget instanceof Element ? event.currentTarget : null;
+    if (btn) {
+        const r = btn.getBoundingClientRect();
+        x = r.left + r.width / 2;
+        y = r.top + r.height / 2;
+    }
+    // just far enough to reach the viewport's furthest corner
+    const radius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = document.startViewTransition(() => applyTheme(next));
+    transition.ready
+        .then(() => {
+            document.documentElement.animate(
+                {
+                    clipPath: [
+                        `circle(0px at ${x}px ${y}px)`,
+                        `circle(${radius}px at ${x}px ${y}px)`,
+                    ],
+                },
+                {
+                    duration: 450,
+                    easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+                    // clip the NEW page's snapshot — the old theme sits
+                    // beneath and is eaten by the growing circle
+                    pseudoElement: "::view-transition-new(root)",
+                }
+            );
+        })
+        .catch(() => {}); // a skipped transition still applied the theme
 }
 
 // keeps the mobile browser chrome matching the page instead of staying cream
@@ -192,6 +243,67 @@ function initReveal() {
 }
 
 initReveal();
+
+// magnetic button //
+// The hero's main button leans toward the cursor once it comes within
+// reach, and springs back to center when it leaves. The pull is written
+// to CSS custom properties so the stylesheet can compose it with the
+// hover lift and press states. Pointer devices only — fingers don't
+// hover — and skipped under reduced motion.
+
+(function () {
+    const btn = document.querySelector(".btn-magnetic");
+    if (!btn) return;
+    const able = window.matchMedia(
+        "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+    );
+
+    const RANGE = 72; // px beyond the button's edges where the pull engages
+    const PULL = 0.25; // fraction of the cursor's offset the button follows
+    let magX = 0;
+    let magY = 0;
+    let cx = 0;
+    let cy = 0;
+    let raf = 0;
+
+    function setPull(x, y) {
+        magX = x;
+        magY = y;
+        btn.style.setProperty("--mag-x", x.toFixed(1) + "px");
+        btn.style.setProperty("--mag-y", y.toFixed(1) + "px");
+    }
+
+    function update() {
+        raf = 0;
+        const r = btn.getBoundingClientRect();
+        // the rect moves with the pull itself — subtract it to get the
+        // button's resting center, or the magnet chases its own tail
+        const bx = r.left + r.width / 2 - magX;
+        const by = r.top + r.height / 2 - magY;
+        const dx = cx - bx;
+        const dy = cy - by;
+        const near =
+            Math.abs(dx) < r.width / 2 + RANGE && Math.abs(dy) < r.height / 2 + RANGE;
+        if (near) setPull(dx * PULL, dy * PULL);
+        else if (magX || magY) setPull(0, 0);
+    }
+
+    function onMove(event) {
+        cx = event.clientX;
+        cy = event.clientY;
+        if (!raf) raf = requestAnimationFrame(update);
+    }
+
+    function bind() {
+        if (able.matches) document.addEventListener("mousemove", onMove, { passive: true });
+        else {
+            document.removeEventListener("mousemove", onMove);
+            if (magX || magY) setPull(0, 0);
+        }
+    }
+    able.addEventListener("change", bind);
+    bind();
+})();
 
 // playable preview //
 // A card back can embed its live project in a phone-shaped frame. The iframe

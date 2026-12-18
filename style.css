@@ -371,6 +371,10 @@ nav {
   transform: rotate(-45deg) translate(6px, -5px);
 }
 
+/* Origin-aware: the menu scales open FROM the hamburger's corner, so it
+   visibly comes out of the control that was pressed. The transform-origin
+   is the entire trick — the same animation from `center` loses it. The
+   visibility gate keeps the closed menu's links out of the tab order. */
 .menu-links {
   position: absolute;
   top: calc(100% + 0.9rem);
@@ -380,15 +384,21 @@ nav {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: 0 12px 32px var(--shadow);
-  max-height: 0;
   overflow: hidden;
+  transform-origin: top right;
+  transform: scale(0.85);
   opacity: 0;
-  transition: max-height var(--t-slow) var(--ease-out), opacity var(--t-base) var(--ease);
+  visibility: hidden;
+  transition: transform var(--t-base) var(--ease-out),
+    opacity var(--t-base) var(--ease), visibility 0s var(--t-base);
 }
 
 .menu-links.open {
-  max-height: 20rem;
+  transform: none;
   opacity: 1;
+  visibility: visible;
+  transition: transform var(--t-base) var(--ease-out),
+    opacity var(--t-base) var(--ease), visibility 0s;
 }
 
 .menu-links li {
@@ -546,6 +556,28 @@ section {
 .btn-color-2:hover {
   background: var(--accent-wash);
   transform: translateY(-2px);
+}
+
+/* Magnetic: script.js writes the pull into --mag-x/--mag-y, and these
+   rules compose it with the hover lift and press states — an inline
+   transform would stomp them instead. The constant transition is what
+   makes the follow feel springy and the release snap back. */
+.btn-magnetic {
+  transform: translate(var(--mag-x, 0px), var(--mag-y, 0px));
+  transition: background-color var(--t-base) var(--ease),
+    border-color var(--t-base) var(--ease), color var(--t-base) var(--ease),
+    transform var(--t-base) var(--ease-out);
+  will-change: transform;
+}
+
+/* doubled class beats the shared press-state rules further down */
+.btn.btn-magnetic:hover {
+  transform: translate(var(--mag-x, 0px), calc(var(--mag-y, 0px) - 2px));
+}
+
+.btn.btn-magnetic:active {
+  transform: translate(var(--mag-x, 0px), calc(var(--mag-y, 0px) - 1px))
+    scale(0.98);
 }
 
 #socials-container {
@@ -924,6 +956,30 @@ article p {
 .btn-color-1:active,
 .btn-color-2:active {
   transform: translateY(-1px) scale(0.98);
+}
+
+/* ==========================================================================
+   DARK MODE WIPE
+   toggleTheme() switches themes inside a View Transition and animates a
+   growing circle clip on the new snapshot, so the new theme sweeps out of
+   the toggle. The browser's default is to cross-fade the two snapshots;
+   that must be off or the wipe double-exposes. Browsers without the API
+   ignore all of this and swap instantly, as before.
+   ========================================================================== */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* old theme beneath, new theme's clipped circle grows on top */
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
 }
 
 /* ==========================================================================

@@ -74,7 +74,9 @@ cursor offset from the button's center, and applies a fraction of it
 soft ease. Desktop-only — pointers "hover", fingers don't, so it must be
 gated behind `@media (hover: hover)`.
 
-**On this site:** A candidate for the hero's "Download CV" button — one
+**On this site:** ✅ Shipped — the hero's "Download CV" button
+(`.btn-magnetic` in `style.css`, the `magnetic button` block in
+`script.js`). Desktop pointers only, off under reduced motion, and one
 magnetic button per page is the taste rule; more becomes a funhouse.
 
 ---
@@ -157,9 +159,10 @@ touches the trigger) and animate from `scale(0.9); opacity: 0` to
 `scale(1); opacity: 1` in ~150ms. The origin is the entire trick — the same
 animation with `center` origin loses the effect.
 
-**On this site:** The hamburger menu is a slide-down today; giving
-`.menu-links` a `transform-origin: top right` scale-in would be this exact
-pattern.
+**On this site:** ✅ Shipped — the hamburger menu now scales open from the
+icon's corner (`.menu-links` in `style.css`: `transform-origin: top right`
+plus a visibility gate that keeps the closed menu's links out of the tab
+order).
 
 ---
 
@@ -249,9 +252,11 @@ simply the instant swap.
 *control* itself; this one animates what the switch *does to the page*.
 They compose — a real product would use both.
 
-**On this site:** The best fit in either reel. The theme toggle already
-exists in both navs; this upgrades `toggleTheme()` without touching any
-other code path.
+**On this site:** ✅ Shipped — `toggleTheme()` in `script.js` runs the
+theme swap inside a View Transition and grows the circle from whichever
+toggle was clicked (the DARK MODE WIPE section in `style.css` turns off
+the default cross-fade). Browsers without the API, and reduced-motion
+visitors, get the instant swap they always had.
 
 ---
 
@@ -457,12 +462,12 @@ to justify an animation.
 
 **Worth adding:**
 
-1. **Dark mode wipe (#11)** — the theme toggle exists in both navs; this
-   is the single highest-impact upgrade in either reel.
-2. **Magnetic button (#3)** — the hero's "Download CV" button, desktop
-   only (`hover: hover`). One button, once.
-3. **Origin-aware menu (#7)** — the hamburger menu: scale it open from the
-   icon's corner instead of today's slide.
+1. **Dark mode wipe (#11)** — ✅ shipped. The theme toggle exists in both
+   navs; this is the single highest-impact upgrade in either reel.
+2. **Magnetic button (#3)** — ✅ shipped. The hero's "Download CV" button,
+   desktop only (`hover: hover`). One button, once.
+3. **Origin-aware menu (#7)** — ✅ shipped. The hamburger menu scales open
+   from the icon's corner instead of the old slide.
 4. **Number odometer (#12)** — roll the computed job-duration numbers in
    when the Experience section first reveals.
 5. **Toggle squash (#1)** — press-squash on the theme/weather icon
