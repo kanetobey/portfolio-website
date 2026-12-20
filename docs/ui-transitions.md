@@ -33,9 +33,10 @@ settling back to `scale(1)`. A spring-ish ease (like this site's
 `--ease-out`) does the settle for free. Never animate `left`/`width` — only
 transforms stay smooth.
 
-**On this site:** The light/dark and weather toggles are round icon buttons,
-not switches, but the same squash-on-press idea is already there in the
-global `:active { scale: 0.96 }` press state.
+**On this site:** ✅ Shipped — the light/dark and weather toggles are round
+icon buttons rather than switches, so the squash is on the press: they go
+wider and shorter under the pointer and spring back past round on release
+(TOGGLE SQUASH in `style.css`, riding the `--ease-spring` token).
 
 ---
 
@@ -118,9 +119,12 @@ swap classes and crossfade with `opacity` — because the geometry matches,
 only pixels change, not layout. The gray blocks usually carry a slow
 shimmer gradient while waiting.
 
-**On this site:** The Cuh Golf playable preview already does the cheap
-version: the iframe's backing is painted the game's felt green so there's
-no white flash while it loads.
+**On this site:** ✅ Shipped — the Cuh Golf playable preview. While the game
+downloads, the phone frame shows blocks sitting exactly where the title
+screen's logo, tagline and buttons will be (positions measured from the
+real game), with one soft highlight sweeping across; the game fades in over
+them when the iframe reports loaded (SKELETON HANDOFF in `style.css`,
+`setPreview` in `script.js`).
 
 ---
 
@@ -275,9 +279,11 @@ element with `overflow: hidden`; changing a digit translates its strip to
 the new row. CSS-only versions exist now too (`@property` + transitioning
 a registered custom property on a counter).
 
-**On this site:** The self-computing job durations in the Experience box
-(`data-span-from` spans) are the natural home — roll the numbers in when
-the section first reveals, then they sit still.
+**On this site:** ✅ Shipped — the self-computing job durations in the
+Experience box (`data-span-from` spans). Each digit rolls up from 0 the
+first time the duration scrolls into view, then sits still
+(`buildOdometer` in `script.js`, `.odo` in `style.css`). Screen readers
+get the plain sentence, never the rolling digits.
 
 ---
 
@@ -298,10 +304,11 @@ Hold width steady with a monospace font or `ch`-based sizing so the line
 doesn't jitter. Run it once per page load at most, and skip it entirely
 under reduced motion.
 
-**On this site:** The mono uppercase eyebrows ("BROWSE MY RECENT", "GET TO
-KNOW MORE") already speak this visual language — decoding them on first
-reveal would fit. One-shot only; decoding on every scroll would get old
-fast.
+**On this site:** ✅ Shipped — the mono uppercase labels above each heading
+("BROWSE MY RECENT", "GET TO KNOW MORE") decode once as their section is
+revealed (`decodeText` in `script.js`). Spaces and punctuation hold still
+so the words keep their shape, and it never runs under reduced motion.
+One-shot only; decoding on every scroll would get old fast.
 
 ---
 
@@ -468,16 +475,15 @@ to justify an animation.
    desktop only (`hover: hover`). One button, once.
 3. **Origin-aware menu (#7)** — ✅ shipped. The hamburger menu scales open
    from the icon's corner instead of the old slide.
-4. **Number odometer (#12)** — roll the computed job-duration numbers in
-   when the Experience section first reveals.
-5. **Toggle squash (#1)** — press-squash on the theme/weather icon
-   buttons; the site's `:active { scale: 0.96 }` is already 80% of it.
-6. **Skeleton handoff (#5)** — upgrade the Cuh Golf preview's plain
-   felt-green backing to a shimmering phone-shaped skeleton while the
-   iframe loads.
-7. **Text decode (#13)** — the mono section eyebrows, once per page load,
-   skipped under reduced motion. The most "flavor" and least "function"
-   of the list, so it goes last.
+4. **Number odometer (#12)** — ✅ shipped. The computed job-duration
+   numbers roll in when they first scroll into view.
+5. **Toggle squash (#1)** — ✅ shipped. Press-squash and spring-back on the
+   theme/weather icon buttons.
+6. **Skeleton handoff (#5)** — ✅ shipped. The Cuh Golf preview shows a
+   skeleton of the game's title screen while the iframe loads.
+7. **Text decode (#13)** — ✅ shipped. The mono section labels, once per
+   page load, skipped under reduced motion. The most "flavor" and least
+   "function" of the list.
 
 **Only if the feature arrives first:** tap pill glide (#4) needs project
 filter tabs; button-to-progress (#6) + checkmark draw (#18) need a contact

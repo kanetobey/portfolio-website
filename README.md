@@ -62,6 +62,8 @@ touching it:
 Leave off `data-span-to` and it counts to today. The text inside the span is
 only a fallback for when JavaScript is off — `formatSpan()` in `script.js`
 overwrites it on load. **To change a job, edit the dates, not the words.**
+The numbers roll into place like an odometer the first time they scroll into
+view; that's automatic and needs nothing from you.
 
 Each `<section>` starts with a small green label and then a big heading:
 
@@ -69,6 +71,9 @@ Each `<section>` starts with a small green label and then a big heading:
 <p class="section__text__p1">Get To Know More</p>   <!-- small mono label -->
 <h1 class="title">About Me</h1>                     <!-- the big heading -->
 ```
+
+The small label unscrambles into its words as the section appears. Just
+type the words you want; the effect reads whatever text is there.
 
 The sections are `#profile`, `#about`, `#experience`, `#projects`, `#contact`,
 in that order down the page.

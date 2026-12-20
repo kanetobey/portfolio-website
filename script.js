@@ -128,8 +128,60 @@ function updateSpans() {
             ? new Date(el.dataset.spanTo + "T00:00:00")
             : new Date();
         if (isNaN(from)) return; // bad date in the markup — leave the fallback text
-        el.textContent = formatSpan(from, to);
+        buildOdometer(el, formatSpan(from, to));
     });
+}
+
+// number odometer //
+// A duration like "2 years 1 month" is rebuilt so every digit is a small
+// window onto a strip of 0-9 (see .odo in style.css). The strips sit on 0
+// until the duration scrolls into view, then roll to their digit. The real
+// sentence stays in the page for screen readers; the rolling copy is
+// hidden from them.
+
+function buildOdometer(el, text) {
+    const spoken = document.createElement("span");
+    spoken.className = "visually-hidden";
+    spoken.textContent = text;
+
+    const shown = document.createElement("span");
+    shown.setAttribute("aria-hidden", "true");
+    let index = 0;
+    for (const char of text) {
+        if (char < "0" || char > "9") {
+            shown.append(char);
+            continue;
+        }
+        const cell = document.createElement("span");
+        cell.className = "odo";
+        const strip = document.createElement("span");
+        strip.className = "odo__strip";
+        strip.style.setProperty("--d", char);
+        strip.style.setProperty("--i", index++); // later digits start later
+        for (let n = 0; n <= 9; n++) {
+            const digit = document.createElement("span");
+            digit.textContent = n;
+            strip.append(digit);
+        }
+        cell.append(strip);
+        shown.append(cell);
+    }
+
+    el.textContent = "";
+    el.append(spoken, shown);
+
+    // Without an observer the digits would be stuck on 0 — a wrong number
+    // is worse than no animation, so show the right one straight away.
+    if (!("IntersectionObserver" in window)) {
+        el.classList.add("is-rolled");
+        return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+        if (!entries[0].isIntersecting) return;
+        el.classList.add("is-rolled");
+        observer.disconnect();
+    });
+    observer.observe(el);
 }
 
 updateSpans();
@@ -215,6 +267,7 @@ function initReveal() {
     function reveal(el) {
         el.classList.add("is-revealed");
         observer.unobserve(el); // once each, never again
+        if (el.classList.contains("section__text__p1")) decodeText(el);
     }
 
     // A jump — a nav anchor, End, a fast flick — can move the viewport past a
@@ -240,6 +293,61 @@ function initReveal() {
     targets.forEach((el) => observer.observe(el));
     window.addEventListener("scroll", onScroll, { passive: true });
     sweep(); // anything on screen at load shows without waiting
+
+    // the hero's label is on screen from the start, so it has no reveal to
+    // ride on — it decodes as the page opens
+    document
+        .querySelectorAll(".section__text__p1:not([data-reveal])")
+        .forEach(decodeText);
+}
+
+// text decode //
+// The small mono label above a heading arrives scrambled and settles into
+// its words from the left, once, as its section is revealed. Only the
+// characters change: the label is monospace, so its width never moves.
+// Called from initReveal only, so it never runs under reduced motion. The
+// real words stay readable to screen readers the whole time.
+
+const DECODE_GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+<>/=";
+const DECODE_LEAD = 140; // ms of pure scramble before the first letter lands
+const DECODE_STEP = 42; // ms between one letter landing and the next
+const DECODE_CHURN = 55; // ms between reshuffles of the unsettled letters
+
+function decodeText(el) {
+    const text = el.textContent;
+    const chars = [...text];
+
+    const spoken = document.createElement("span");
+    spoken.className = "visually-hidden";
+    spoken.textContent = text;
+    const shown = document.createElement("span");
+    shown.setAttribute("aria-hidden", "true");
+    el.textContent = "";
+    el.append(spoken, shown);
+
+    const start = performance.now();
+    let lastChurn = -Infinity;
+    let scramble = [];
+
+    function frame(now) {
+        const landed = Math.floor((now - start - DECODE_LEAD) / DECODE_STEP);
+        if (landed >= chars.length) {
+            el.textContent = text; // done — back to the plain original
+            return;
+        }
+        if (now - lastChurn >= DECODE_CHURN) {
+            lastChurn = now;
+            scramble = chars.map(
+                () => DECODE_GLYPHS[Math.floor(Math.random() * DECODE_GLYPHS.length)]
+            );
+        }
+        // spaces and punctuation hold still so the words keep their shape
+        shown.textContent = chars
+            .map((char, i) => (i < landed || !/[a-z0-9]/i.test(char) ? char : scramble[i]))
+            .join("");
+        requestAnimationFrame(frame);
+    }
+    frame(start); // first scramble now, so the label is never blank for a frame
 }
 
 initReveal();
@@ -318,6 +426,29 @@ function setPreview(preview, open) {
     if (open) {
         const frame = stage.querySelector("iframe[data-src]");
         if (frame) {
+            // Skeleton handoff: blocks shaped like the screen that is
+            // coming hold the phone until the iframe reports loaded, then
+            // the real thing fades in over them (styles in style.css).
+            const phone = frame.parentElement;
+            const skeleton = document.createElement("div");
+            skeleton.className = "project-preview__skeleton";
+            skeleton.setAttribute("aria-hidden", "true");
+            ["is-logo", "is-tag", "is-btn", "is-btn-ghost"].forEach((name) => {
+                const block = document.createElement("span");
+                block.className = name;
+                skeleton.append(block);
+            });
+            phone.prepend(skeleton);
+            phone.classList.add("is-loading");
+            frame.addEventListener(
+                "load",
+                () => {
+                    phone.classList.remove("is-loading");
+                    phone.classList.add("is-loaded");
+                },
+                { once: true }
+            );
+
             frame.src = frame.dataset.src;
             frame.removeAttribute("data-src");
         }
