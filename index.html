@@ -342,9 +342,18 @@
 <section id="projects">
   <p data-reveal class="section__text__p1">Browse My Recent</p>
   <h1 class="title">Projects</h1>
+  <!-- Filter tabs. A card shows under a tab when its data-category matches
+       the tab's data-filter; "all" shows everything. The pill is positioned
+       by script.js. -->
+  <div class="project-filter" role="group" aria-label="Filter projects by type" data-reveal>
+    <span class="project-filter__pill" aria-hidden="true"></span>
+    <button type="button" class="project-filter__tab" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" class="project-filter__tab" data-filter="games" aria-pressed="false">Games</button>
+    <button type="button" class="project-filter__tab" data-filter="tools" aria-pressed="false">Tools</button>
+  </div>
   <div class="experience-details-container">
     <div class="about-containers">
-      <div class="details-container color-container project-card" data-reveal>
+      <div class="details-container color-container project-card" data-category="games" data-reveal>
         <div class="project-card__inner">
           <div class="project-card__front">
             <div class="article-container">
@@ -411,7 +420,7 @@
           </div>
         </div>
       </div>
-      <div class="details-container color-container project-card" data-reveal>
+      <div class="details-container color-container project-card" data-category="games" data-reveal>
         <div class="project-card__inner">
           <div class="project-card__front">
             <div class="article-container">
@@ -472,7 +481,7 @@
       </div>
     </div>
     <div class="about-containers">
-      <div class="details-container color-container project-card" data-reveal>
+      <div class="details-container color-container project-card" data-category="tools" data-reveal>
         <div class="project-card__inner">
           <div class="project-card__front">
             <div class="article-container">
@@ -531,7 +540,7 @@
           </div>
         </div>
       </div>
-      <div class="details-container color-container project-card" data-reveal>
+      <div class="details-container color-container project-card" data-category="tools" data-reveal>
         <div class="project-card__inner">
           <div class="project-card__front">
             <div class="article-container">
@@ -585,7 +594,7 @@
       </div>
     </div>
     <div class="about-containers">
-      <div class="details-container color-container project-card" data-reveal>
+      <div class="details-container color-container project-card" data-category="games" data-reveal>
         <div class="project-card__inner">
           <div class="project-card__front">
             <div class="article-container">
@@ -637,7 +646,7 @@
           </div>
         </div>
       </div>
-      <div class="details-container color-container project-card" data-reveal>
+      <div class="details-container color-container project-card" data-category="games" data-reveal>
         <div class="project-card__inner">
           <div class="project-card__front">
             <div class="article-container">
@@ -704,6 +713,20 @@
             >
             <p><a href="mailto:kanetobey@gmail.com">kanetobey@gmail.com</a>
             </p>
+            <!-- data-copy is what lands on the clipboard; data-toast is the
+                 confirmation that pops up afterwards -->
+            <button
+              type="button"
+              class="copy-email"
+              data-copy="kanetobey@gmail.com"
+              data-toast="Email copied"
+              aria-label="Copy email address"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="9" y="9" width="11" height="11" rx="2.5" />
+                    <path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" />
+                </svg>
+            </button>
         </div>
         <div class="contact-info-container">
           <img 
@@ -717,6 +740,59 @@
           </p>
       </div>      
     </div>
+    <!-- A Netlify form: the data-netlify attribute is what Netlify looks for
+         at deploy time, and the hidden form-name input tells it which form a
+         submission belongs to. With JavaScript off this posts like any other
+         form; script.js only takes over the sending so the page can stay put. -->
+    <form
+      class="contact-form"
+      name="contact"
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      data-reveal
+    >
+        <input type="hidden" name="form-name" value="contact">
+        <!-- the honeypot: people never see it, bots fill it in, Netlify
+             throws away anything that arrives with it filled -->
+        <p hidden>
+            <label>Leave this one empty <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+        </p>
+        <h2 class="contact-form__title">Or send a message</h2>
+        <div class="contact-form__row">
+            <div class="contact-form__field">
+                <label for="contact-name">Name</label>
+                <input id="contact-name" name="name" type="text" autocomplete="name" required>
+            </div>
+            <div class="contact-form__field">
+                <label for="contact-email">Email</label>
+                <input id="contact-email" name="email" type="email" autocomplete="email" required>
+            </div>
+        </div>
+        <div class="contact-form__field">
+            <label for="contact-message">Message</label>
+            <textarea id="contact-message" name="message" rows="5" required></textarea>
+        </div>
+        <div class="contact-form__actions">
+            <button type="submit" class="btn btn-color-1 contact-send">
+                <span class="contact-send__fill" aria-hidden="true"></span>
+                <span class="contact-send__label">Send message</span>
+            </button>
+            <!-- the success state: script.js copies data-message into the
+                 paragraph once the message has actually gone -->
+            <div class="contact-form__done">
+                <svg class="contact-check" viewBox="0 0 44 44" aria-hidden="true">
+                    <circle class="contact-check__ring" cx="22" cy="22" r="19" pathLength="1" />
+                    <path class="contact-check__tick" d="M14 22.5l5.5 5.5L30.5 17" pathLength="1" />
+                </svg>
+                <p class="contact-form__status" role="status" tabindex="-1" data-message="Message sent. I'll reply by email."></p>
+            </div>
+        </div>
+        <p class="contact-form__error" role="alert" hidden>
+            That didn't send. Please try again, or email me directly at
+            <a href="mailto:kanetobey@gmail.com">kanetobey@gmail.com</a>.
+        </p>
+    </form>
 </section>
 <footer>
     <nav>

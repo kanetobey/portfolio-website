@@ -352,6 +352,282 @@ function decodeText(el) {
 
 initReveal();
 
+// project filter //
+// The tabs above the grid show every project or just one category. The
+// highlight is a single pill that glides to the pressed tab: its position
+// and width are read off the tab itself and handed to the stylesheet as
+// custom properties, so the only thing that animates is a transform. It is
+// measured again on resize and once the webfonts land, because both change
+// how wide a tab is.
+
+(function () {
+    const filter = document.querySelector(".project-filter");
+    if (!filter) return;
+    const tabs = Array.from(filter.querySelectorAll(".project-filter__tab"));
+    const cards = Array.from(document.querySelectorAll("#projects .project-card"));
+    const rows = Array.from(document.querySelectorAll("#projects .about-containers"));
+
+    function movePill() {
+        const active = filter.querySelector('.project-filter__tab[aria-pressed="true"]');
+        if (!active) return;
+        filter.style.setProperty("--pill-x", active.offsetLeft + "px");
+        filter.style.setProperty("--pill-w", active.offsetWidth + "px");
+        // armed only once there is a real measurement — until then the
+        // pressed tab paints its own background (see style.css)
+        filter.classList.add("is-ready");
+    }
+
+    function applyFilter(name) {
+        tabs.forEach((tab) => {
+            tab.setAttribute("aria-pressed", String(tab.dataset.filter === name));
+        });
+        movePill();
+
+        cards.forEach((card) => {
+            const show = name === "all" || card.dataset.category === name;
+            // a card can't stay turned over somewhere nobody can see it —
+            // it would come back showing its back, and hold the one open
+            // slot setFlip() allows
+            if (!show && card.classList.contains("is-flipped")) setFlip(card, false, false);
+            if (show && card.hidden) {
+                card.classList.add("is-entering");
+                card.addEventListener(
+                    "animationend",
+                    () => card.classList.remove("is-entering"),
+                    { once: true }
+                );
+            }
+            card.hidden = !show;
+        });
+
+        // a row with nothing left in it would still hold its margin open
+        rows.forEach((row) => {
+            row.hidden = !row.querySelector(".project-card:not([hidden])");
+        });
+    }
+
+    filter.addEventListener("click", (event) => {
+        const tab = event.target.closest(".project-filter__tab");
+        if (!tab || tab.getAttribute("aria-pressed") === "true") return;
+        applyFilter(tab.dataset.filter);
+    });
+
+    window.addEventListener("resize", movePill);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(movePill);
+    movePill();
+})();
+
+// toasts //
+// Small confirmations that stack like a deck at the bottom of the screen:
+// the newest sits in front and older ones step back behind it. Each toast's
+// place in the deck is written to --i and the stylesheet turns that number
+// into a transform, so adding or removing one re-deals the whole stack with
+// a single transition. The container is a polite live region and exists
+// from page load — screen readers only announce changes to a region they
+// already knew about.
+
+const showToast = (function () {
+    const MAX = 3; // past this the stack stops reading as a deck
+    const LIFE = 3500; // ms a toast stays up
+    const stack = document.createElement("div");
+    stack.className = "toast-stack";
+    stack.setAttribute("aria-live", "polite");
+    document.body.appendChild(stack);
+
+    function current() {
+        return Array.from(stack.children).filter(
+            (toast) => !toast.classList.contains("is-leaving")
+        );
+    }
+
+    // newest is last in the DOM, so count back from the end
+    function deal() {
+        const live = current();
+        live.forEach((toast, n) => {
+            toast.style.setProperty("--i", String(live.length - 1 - n));
+        });
+    }
+
+    // The weather HUD is pinned to the same edge of the screen. Where the two
+    // would overlap — always on a phone, where the HUD spans the width — the
+    // stack sits above the HUD instead. On a wide screen the HUD is off to
+    // the left of a centered toast and nothing moves.
+    let watchedHud = null;
+    const hudWatch =
+        "ResizeObserver" in window
+            ? new ResizeObserver(() => {
+                  if (stack.children.length) clearHud();
+              })
+            : null;
+
+    function clearHud() {
+        const hud = document.querySelector(".weather-hud");
+        const front = stack.lastElementChild;
+        let lift = 0;
+        if (hud && front) {
+            const box = hud.getBoundingClientRect();
+            const left = (window.innerWidth - front.offsetWidth) / 2;
+            const right = left + front.offsetWidth;
+            const GAP = 12;
+            if (box.right + GAP > left && box.left - GAP < right) {
+                lift = window.innerHeight - box.top;
+            }
+        }
+        stack.style.setProperty("--toast-lift", lift + "px");
+
+        // the HUD opens and closes; follow it while a toast is up
+        if (hudWatch && hud !== watchedHud) {
+            hudWatch.disconnect();
+            watchedHud = hud;
+            if (hud) hudWatch.observe(hud);
+        }
+    }
+
+    function dismiss(toast) {
+        if (toast.classList.contains("is-leaving")) return;
+        toast.classList.add("is-leaving");
+        deal();
+        // Removal follows the fade rather than a guessed delay; the timeout
+        // is only the fallback for when no transition fires (hidden tab).
+        let gone = false;
+        const remove = () => {
+            if (gone) return;
+            gone = true;
+            toast.remove();
+        };
+        toast.addEventListener("transitionend", (event) => {
+            if (event.target === toast && event.propertyName === "opacity") remove();
+        });
+        setTimeout(remove, 600);
+    }
+
+    function show(message) {
+        const toast = document.createElement("div");
+        toast.className = "toast is-entering";
+        // wrapped so the words can fade on their own once a toast is no
+        // longer the front one
+        const text = document.createElement("span");
+        text.className = "toast__text";
+        text.textContent = message;
+        toast.appendChild(text);
+        stack.appendChild(toast);
+
+        const live = current();
+        if (live.length > MAX) dismiss(live[0]);
+        deal();
+        clearHud();
+
+        // Reading a layout value commits the entering state before it is
+        // taken away again — without it there is nothing to transition from.
+        void toast.offsetWidth;
+        toast.classList.remove("is-entering");
+        setTimeout(() => dismiss(toast), LIFE);
+    }
+
+    window.addEventListener("resize", () => {
+        if (stack.children.length) clearHud();
+    });
+
+    return show;
+})();
+
+// copy email //
+// The button beside the address puts it on the clipboard and says so with a
+// toast. Both strings live on the button in index.html (data-copy and
+// data-toast). The Clipboard API is missing on plain http, and a browser
+// that has it can still refuse — either way the visitor is told plainly and
+// shown the address, rather than getting a confirmation that isn't true.
+
+document.addEventListener("click", (event) => {
+    if (!event.target.closest) return;
+    const btn = event.target.closest(".copy-email");
+    if (!btn) return;
+    const text = btn.dataset.copy;
+    const failed = () => showToast("Couldn't copy — the address is " + text);
+
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        failed();
+        return;
+    }
+    navigator.clipboard
+        .writeText(text)
+        .then(() => showToast(btn.dataset.toast || "Copied"), failed);
+});
+
+// contact form //
+// Netlify collects the submission; this only takes over the sending, so the
+// page stays where it is and the Send button can report on what it started.
+// A post this small has no real upload progress, so the bar is honest about
+// that: the stylesheet eases it toward 90% while the request is out, and it
+// only completes — and the check only draws — once the response is back.
+// With JavaScript off none of this runs and the form posts normally.
+
+(function () {
+    const form = document.querySelector(".contact-form");
+    if (!form || !window.fetch) return;
+    const send = form.querySelector(".contact-send");
+    const status = form.querySelector(".contact-form__status");
+    const error = form.querySelector(".contact-form__error");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    // Long enough for the button to finish becoming a bar before it has to
+    // become something else. A reply can land inside one frame, and the
+    // morph would be cut off mid-way. Pointless when nothing animates.
+    const MIN_SENDING = 700;
+
+    function setState(state) {
+        form.classList.toggle("is-sending", state === "sending");
+        form.classList.toggle("is-sent", state === "sent");
+        // aria-disabled rather than disabled: a disabled button drops
+        // keyboard focus on the floor mid-request
+        if (state === "sending") send.setAttribute("aria-disabled", "true");
+        else send.removeAttribute("aria-disabled");
+        // set here, not sitting in the markup, so the live region has a
+        // change to announce
+        status.textContent = state === "sent" ? status.dataset.message : "";
+    }
+
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (form.classList.contains("is-sending")) return;
+        error.hidden = true;
+        setState("sending");
+
+        const request = fetch("/", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams(new FormData(form)).toString(),
+        }).then(
+            // fetch only rejects when the network fails — a 404 or a 500
+            // still resolves, so the status has to be checked by hand
+            (response) => response.ok,
+            () => false
+        );
+        const settle = new Promise((resolve) => {
+            setTimeout(resolve, reduced.matches ? 0 : MIN_SENDING);
+        });
+
+        Promise.all([request, settle]).then(([ok]) => {
+            if (!ok) {
+                // what was typed stays put so it can be sent again
+                setState("idle");
+                error.hidden = false;
+                return;
+            }
+            const onButton = document.activeElement === send;
+            form.reset();
+            setState("sent");
+            // the button is about to disappear; don't strand the keyboard
+            if (onButton) status.focus({ preventScroll: true });
+        });
+    });
+
+    // typing again after a send brings the button back for the next message
+    form.addEventListener("input", () => {
+        if (form.classList.contains("is-sent")) setState("idle");
+    });
+})();
+
 // magnetic button //
 // The hero's main button leans toward the cursor once it comes within
 // reach, and springs back to center when it leaves. The pull is written

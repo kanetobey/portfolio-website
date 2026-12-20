@@ -97,8 +97,11 @@ labels, moved with `transform: translateX()` to the active option's
 position (measure with `offsetLeft`/`offsetWidth`). The labels themselves
 never move; only the pill animates.
 
-**On this site:** If projects ever grow filter tabs ("All / Games / Tools"),
-this is how the active tab should change.
+**On this site:** ✅ Built — the All / Games / Tools tabs above the project
+grid (`.project-filter` in `style.css`, the `project filter` block in
+`script.js`). The tabs share one width, so the pill only ever translates;
+it is re-measured on resize and once the webfonts load. Each card's
+`data-category` decides which tab shows it.
 
 ---
 
@@ -143,8 +146,12 @@ to the bar's shape (this is one of the rare justified size animations, or
 use a FLIP transform), fade the label out, then drive a `scaleX` fill from
 upload progress events. Reverse or swap to a checkmark at 100%.
 
-**On this site:** No uploads here, but the same "control becomes its own
-status" idea would fit a future contact form's Send button.
+**On this site:** ✅ Built — the contact form's Send button
+(`.contact-send` in `style.css`, the `contact form` block in `script.js`).
+It thins into the bar with a `clip-path` rather than a size animation, so
+the box never resizes and nothing around it moves. A post this small has no
+real upload progress, so the bar eases toward 90% while the request is out
+and only completes when the response arrives.
 
 ---
 
@@ -224,8 +231,12 @@ below revealed by an animated `clip-path: inset()` rising from 100% to 0%
 (or an SVG mask). Finish with a quick `scale(1.15) → 1` pop. Pure CSS once
 triggered by a class toggle.
 
-**On this site:** If the feature-log pages ever get reactions, this is the
-one to use.
+**On this site:** ✅ Built — the heart at the foot of every feature log
+(`.like` in `docs/feature-log/template.html`). It's a private "I liked
+this" kept in the reader's own browser, not a counter — there's no server
+behind a log to count on. Instead of a flat `inset()` the fill is a block
+with a wavy top edge sliding up inside the heart's outline, so the surface
+ripples as it rises; the pop lands as it reaches the top.
 
 ---
 
@@ -368,8 +379,12 @@ each toast's index drives `translateY(-index * 8px) scale(1 - index *
 0.05)` plus decreasing opacity. On hover, re-lay them out into a list.
 (Sonner popularised this pattern.)
 
-**On this site:** No notifications today. The one future fit: a "copied!"
-toast if the contact email ever gets a copy button.
+**On this site:** ✅ Built — the copy button beside the contact email
+raises an "Email copied" toast (`.toast-stack` in `style.css`, the `toasts`
+block in `script.js`). Three at most, each gone after 3.5 seconds. There's
+no expand-on-hover: a toast here holds nothing to read twice or click, so
+the stack never takes pointer events. It sits above the weather HUD
+wherever the two would overlap.
 
 ---
 
@@ -411,9 +426,11 @@ classic `stroke-dasharray` / `stroke-dashoffset` trick — set the dash to
 the path's length and transition the offset to 0. Stagger the check to
 start as the circle completes. Pure CSS once the class lands.
 
-**On this site:** The success state for a future contact form, and the
-natural partner to #6 (Button to progress) — progress fills, then the
-check draws.
+**On this site:** ✅ Built — the contact form's success state
+(`.contact-check` in `style.css`), chained straight off #6: the full bar
+gathers into a point, the ring draws around that point, then the tick.
+`pathLength="1"` on both shapes makes the dash maths unit-length, so
+nothing is measured in JS.
 
 ---
 
@@ -485,10 +502,14 @@ to justify an animation.
    page load, skipped under reduced motion. The most "flavor" and least
    "function" of the list.
 
-**Only if the feature arrives first:** tap pill glide (#4) needs project
-filter tabs; button-to-progress (#6) + checkmark draw (#18) need a contact
-form; toast stack (#16) needs a copy-email button; liquid heart (#10)
-needs reactions on the feature logs.
+**Built with the feature each one needed:** these four had no state to
+animate until the feature existed, so each arrived together with it.
+
+- **Tap pill glide (#4)** — ✅ built, with the project filter tabs.
+- **Button to progress (#6) + checkmark draw (#18)** — ✅ built, with the
+  contact form.
+- **Toast stack (#16)** — ✅ built, with the copy-email button.
+- **Liquid heart (#10)** — ✅ built, as the like button on the feature logs.
 
 **No home here (toolbox only):** hold to confirm (#2), search expand (#8),
 velocity tilt (#9), drag lift (#14), avatar fan-out (#15), swipe actions

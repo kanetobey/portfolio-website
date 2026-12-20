@@ -24,7 +24,7 @@ Then open http://localhost:8000.
 | `index.html` | All the page content and text |
 | `style.css` | All the styling — colors, fonts, spacing |
 | `mediaqueries.css` | Only the responsive rules (tablet and phone) |
-| `script.js` | Hamburger menu + light/dark toggle |
+| `script.js` | Hamburger menu, light/dark toggle, card flip, project filter, copy button + toasts, contact form |
 | `weather.js` | Weather mode — the live sky. Nothing else touches it |
 | `assets/` | Images, icons, and the resume PDF |
 | `docs/` | How new work gets written up — see [presenting-features.md](docs/presenting-features.md) |
@@ -35,16 +35,21 @@ Everything you'd want to reword lives in `index.html`, in this order:
 
 | Line | What it is |
 | --- | --- |
-| 39, 77 | Your name in the top-left corner — **change both**, one is for desktop and one is for mobile |
-| 133–135 | The intro: "Hello, I'm" / your name / your job title |
-| 139 | Which file the **Download CV** button opens |
-| 194, 198 | The Experience box — job titles and their **start dates** (see below) |
-| 210 | The Education box — your degrees |
-| 221–224 | The About Me paragraph |
-| 238–331 | Skills lists — Development, Information Technology, Quality Assurance |
-| 357, 424, 485, 544, 598, 650 | Project names (each name also repeats on the card's back) |
-| 705, 716 | Contact email and LinkedIn |
-| 732 | Copyright line in the footer |
+| 42, 80 | Your name in the top-left corner — **change both**, one is for desktop and one is for mobile |
+| 136–138 | The intro: "Hello, I'm" / your name / your job title |
+| 142 | Which file the **Download CV** button opens |
+| 197, 201 | The Experience box — job titles and their **start dates** (see below) |
+| 213–220 | The Education box — your degrees |
+| 226–229 | The About Me paragraph |
+| 241–334 | Skills lists — Development, Information Technology, Quality Assurance |
+| 350–352 | The project filter tabs — All / Games / Tools (see "Adding a project") |
+| 366, 433, 494, 553, 607, 659 | Project names (each name also repeats on the card's back) |
+| 714, 739 | Contact email and LinkedIn |
+| 721, 793 | The email again — what the copy button copies, and the fallback in the form's error message. **Change these with line 714** |
+| 722 | The "Email copied" pop-up text |
+| 761–779 | The contact form — its heading, field labels and button text |
+| 788, 792 | The form's "Message sent" confirmation and its "didn't send" error |
+| 808 | Copyright line in the footer |
 
 The page title and the description that shows up in Google are lines 6–7.
 
@@ -80,19 +85,26 @@ in that order down the page.
 
 ## Two things to watch out for
 
-**The name appears twice.** Lines 39 and 77. There are two navigation bars —
+**The name appears twice.** Lines 42 and 80. There are two navigation bars —
 one shows on desktop, the other on phones — so changing one leaves the other
 stale.
 
 **Editing the nav means editing it twice too.** The desktop links start at
-line 41 and the mobile links at line 119. Both lists need the same items.
+line 44 and the mobile links at line 122. Both lists need the same items.
 
 ## Adding a project
 
 Projects sit in rows of two. Copy an existing `details-container` block
-(lines 414–474, the NBA Hangman card, is a complete simple one) and paste
-it inside an `about-containers` div, then change three things: the image
-path, the `<h2>` title, and the link URLs.
+(lines 423–481, the NBA Hangman card, is a complete simple one) and paste
+it inside an `about-containers` div, then change four things: the image
+path, the `<h2>` title, the link URLs, and the category.
+
+The category is the `data-category="games"` on the card's first line. It
+decides which filter tab the card shows under — `games` or `tools`; every
+card shows under **All**. To add a new tab, copy one of the three buttons on
+lines 350–352 and give it a new `data-filter` word, then use that same word
+as the `data-category` of the cards that belong to it. Nothing else needs
+changing — the sliding highlight measures the tabs itself.
 
 If a project has no GitHub link, delete that `<a>` and leave just the Live
 Demo button — that's what Sneaky Links and Pocket Bird do.
@@ -102,6 +114,30 @@ Cuh Golf card does this with its `project-preview` block. It's optional:
 only copy it for a project whose live URL works well at phone size. The
 game only downloads when someone actually opens the preview, and on phones
 it stays collapsed behind a button so it can't hijack scrolling.
+
+## The contact form
+
+The form in the Contact section is a **Netlify form** — Netlify receives the
+messages, there is no server of your own to run. Two things to know:
+
+- **It needs switching on once.** In the Netlify dashboard open the site,
+  go to **Forms**, and choose **Enable form detection**, then deploy again
+  — switching it on does nothing until the next deploy. Until that's done
+  the form shows its "didn't send" message, which points people at your
+  email address instead.
+- **Messages land in the dashboard**, under Forms → `contact`. To get them
+  by email as well, add one under Forms → Submission notifications.
+- **A test message that never shows up is probably in the spam list.**
+  Netlify filters submissions, and `test@test.com` with "test" as the
+  message looks like spam. Use a real address and a real sentence.
+
+It can't be tested from `python3 -m http.server` or by opening the file —
+both refuse the submission, so you'll see the error message. That's the
+form behaving correctly; it only really sends from the Netlify site.
+
+The copy button next to your email address needs the browser's permission
+to write to the clipboard. If a browser refuses, the pop-up says so and
+shows the address instead of claiming it was copied.
 
 ## Images
 
