@@ -446,6 +446,80 @@ document.addEventListener("click", (event) => {
         .then(() => showToast(btn.dataset.toast || "Copied"), failed);
 });
 
+// contact form //
+// Netlify collects the submission; this only takes over the sending, so the
+// page stays where it is and the Send button can report on what it started.
+// A post this small has no real upload progress, so the bar is honest about
+// that: the stylesheet eases it toward 90% while the request is out, and it
+// only completes — and the check only draws — once the response is back.
+// With JavaScript off none of this runs and the form posts normally.
+
+(function () {
+    const form = document.querySelector(".contact-form");
+    if (!form || !window.fetch) return;
+    const send = form.querySelector(".contact-send");
+    const status = form.querySelector(".contact-form__status");
+    const error = form.querySelector(".contact-form__error");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    // Long enough for the button to finish becoming a bar before it has to
+    // become something else. A reply can land inside one frame, and the
+    // morph would be cut off mid-way. Pointless when nothing animates.
+    const MIN_SENDING = 700;
+
+    function setState(state) {
+        form.classList.toggle("is-sending", state === "sending");
+        form.classList.toggle("is-sent", state === "sent");
+        // aria-disabled rather than disabled: a disabled button drops
+        // keyboard focus on the floor mid-request
+        if (state === "sending") send.setAttribute("aria-disabled", "true");
+        else send.removeAttribute("aria-disabled");
+        // set here, not sitting in the markup, so the live region has a
+        // change to announce
+        status.textContent = state === "sent" ? status.dataset.message : "";
+    }
+
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (form.classList.contains("is-sending")) return;
+        error.hidden = true;
+        setState("sending");
+
+        const request = fetch("/", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams(new FormData(form)).toString(),
+        }).then(
+            // fetch only rejects when the network fails — a 404 or a 500
+            // still resolves, so the status has to be checked by hand
+            (response) => response.ok,
+            () => false
+        );
+        const settle = new Promise((resolve) => {
+            setTimeout(resolve, reduced.matches ? 0 : MIN_SENDING);
+        });
+
+        Promise.all([request, settle]).then(([ok]) => {
+            if (!ok) {
+                // what was typed stays put so it can be sent again
+                setState("idle");
+                error.hidden = false;
+                return;
+            }
+            const onButton = document.activeElement === send;
+            form.reset();
+            setState("sent");
+            // the button is about to disappear; don't strand the keyboard
+            if (onButton) status.focus({ preventScroll: true });
+        });
+    });
+
+    // typing again after a send brings the button back for the next message
+    form.addEventListener("input", () => {
+        if (form.classList.contains("is-sent")) setState("idle");
+    });
+})();
+
 // magnetic button //
 // The hero's main button leans toward the cursor once it comes within
 // reach, and springs back to center when it leaves. The pull is written
