@@ -309,6 +309,143 @@ initReveal();
     movePill();
 })();
 
+// toasts //
+// Small confirmations that stack like a deck at the bottom of the screen:
+// the newest sits in front and older ones step back behind it. Each toast's
+// place in the deck is written to --i and the stylesheet turns that number
+// into a transform, so adding or removing one re-deals the whole stack with
+// a single transition. The container is a polite live region and exists
+// from page load — screen readers only announce changes to a region they
+// already knew about.
+
+const showToast = (function () {
+    const MAX = 3; // past this the stack stops reading as a deck
+    const LIFE = 3500; // ms a toast stays up
+    const stack = document.createElement("div");
+    stack.className = "toast-stack";
+    stack.setAttribute("aria-live", "polite");
+    document.body.appendChild(stack);
+
+    function current() {
+        return Array.from(stack.children).filter(
+            (toast) => !toast.classList.contains("is-leaving")
+        );
+    }
+
+    // newest is last in the DOM, so count back from the end
+    function deal() {
+        const live = current();
+        live.forEach((toast, n) => {
+            toast.style.setProperty("--i", String(live.length - 1 - n));
+        });
+    }
+
+    // The weather HUD is pinned to the same edge of the screen. Where the two
+    // would overlap — always on a phone, where the HUD spans the width — the
+    // stack sits above the HUD instead. On a wide screen the HUD is off to
+    // the left of a centered toast and nothing moves.
+    let watchedHud = null;
+    const hudWatch =
+        "ResizeObserver" in window
+            ? new ResizeObserver(() => {
+                  if (stack.children.length) clearHud();
+              })
+            : null;
+
+    function clearHud() {
+        const hud = document.querySelector(".weather-hud");
+        const front = stack.lastElementChild;
+        let lift = 0;
+        if (hud && front) {
+            const box = hud.getBoundingClientRect();
+            const left = (window.innerWidth - front.offsetWidth) / 2;
+            const right = left + front.offsetWidth;
+            const GAP = 12;
+            if (box.right + GAP > left && box.left - GAP < right) {
+                lift = window.innerHeight - box.top;
+            }
+        }
+        stack.style.setProperty("--toast-lift", lift + "px");
+
+        // the HUD opens and closes; follow it while a toast is up
+        if (hudWatch && hud !== watchedHud) {
+            hudWatch.disconnect();
+            watchedHud = hud;
+            if (hud) hudWatch.observe(hud);
+        }
+    }
+
+    function dismiss(toast) {
+        if (toast.classList.contains("is-leaving")) return;
+        toast.classList.add("is-leaving");
+        deal();
+        // Removal follows the fade rather than a guessed delay; the timeout
+        // is only the fallback for when no transition fires (hidden tab).
+        let gone = false;
+        const remove = () => {
+            if (gone) return;
+            gone = true;
+            toast.remove();
+        };
+        toast.addEventListener("transitionend", (event) => {
+            if (event.target === toast && event.propertyName === "opacity") remove();
+        });
+        setTimeout(remove, 600);
+    }
+
+    function show(message) {
+        const toast = document.createElement("div");
+        toast.className = "toast is-entering";
+        // wrapped so the words can fade on their own once a toast is no
+        // longer the front one
+        const text = document.createElement("span");
+        text.className = "toast__text";
+        text.textContent = message;
+        toast.appendChild(text);
+        stack.appendChild(toast);
+
+        const live = current();
+        if (live.length > MAX) dismiss(live[0]);
+        deal();
+        clearHud();
+
+        // Reading a layout value commits the entering state before it is
+        // taken away again — without it there is nothing to transition from.
+        void toast.offsetWidth;
+        toast.classList.remove("is-entering");
+        setTimeout(() => dismiss(toast), LIFE);
+    }
+
+    window.addEventListener("resize", () => {
+        if (stack.children.length) clearHud();
+    });
+
+    return show;
+})();
+
+// copy email //
+// The button beside the address puts it on the clipboard and says so with a
+// toast. Both strings live on the button in index.html (data-copy and
+// data-toast). The Clipboard API is missing on plain http, and a browser
+// that has it can still refuse — either way the visitor is told plainly and
+// shown the address, rather than getting a confirmation that isn't true.
+
+document.addEventListener("click", (event) => {
+    if (!event.target.closest) return;
+    const btn = event.target.closest(".copy-email");
+    if (!btn) return;
+    const text = btn.dataset.copy;
+    const failed = () => showToast("Couldn't copy — the address is " + text);
+
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        failed();
+        return;
+    }
+    navigator.clipboard
+        .writeText(text)
+        .then(() => showToast(btn.dataset.toast || "Copied"), failed);
+});
+
 // magnetic button //
 // The hero's main button leans toward the cursor once it comes within
 // reach, and springs back to center when it leaves. The pull is written
