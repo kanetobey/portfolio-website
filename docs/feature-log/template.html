@@ -256,6 +256,86 @@ ul.pts li strong { color: var(--ink); font-weight: 600; }
 .callout strong { color: var(--ink); }
 .callout code { background: transparent; padding: 0; }
 
+/* ---------- like — a private "I liked this", never a counter ---------- */
+
+.like {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.like__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;   /* a 44px tap target */
+  padding: 0 1.15rem 0 0.9rem;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  cursor: pointer;
+  transition: border-color 220ms ease, background-color 220ms ease;
+}
+
+.like__btn:hover,
+.like__btn[aria-pressed="true"] { border-color: var(--accent); }
+.like__btn[aria-pressed="true"] { background: var(--accent-wash); }
+.like__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.like__heart { width: 1.5rem; height: 1.5rem; flex-shrink: 0; }
+
+.like__outline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+/* The fill is a block of "liquid" with a wavy top edge, clipped to the
+   heart's outline. It waits below the heart; liking slides it up — and one
+   wavelength sideways, so the surface ripples as it rises. Only a transform
+   moves. Un-liking runs the same thing backwards and it drains. */
+.like__liquid {
+  fill: var(--accent);
+  transform: translate(0, 24px);
+}
+
+.like__btn[aria-pressed="true"] .like__liquid { transform: translate(-12px, -2px); }
+
+/* Motion is armed by the first click (script below adds is-live), so a
+   heart restored from storage is simply full on load rather than
+   re-pouring itself on every visit. */
+.like__btn.is-live .like__liquid { transition: transform 700ms cubic-bezier(0.3, 0, 0.2, 1); }
+
+/* the overshoot lands as the liquid reaches the top */
+.like__btn.is-live[aria-pressed="true"] .like__heart { animation: like-pop 420ms cubic-bezier(0.16, 1, 0.3, 1) 480ms; }
+
+@keyframes like-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.like__note {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* the block below shortens durations but leaves delays alone; a pop that
+   fires late with no motion around it is just a twitch */
+@media (prefers-reduced-motion: reduce) {
+  .like__btn.is-live[aria-pressed="true"] .like__heart { animation: none; }
+}
+
 footer {
   border-top: 1px solid var(--line);
   padding-top: 2rem;
@@ -285,5 +365,64 @@ footer {
 
 {{STAGES}}
 
+  <!-- A private "I liked this" for whoever is reading. It is remembered in
+       their browser only, so there is deliberately no count beside it. -->
+  <div class="like">
+    <button type="button" class="like__btn" aria-pressed="false">
+      <svg class="like__heart" viewBox="0 0 24 24" aria-hidden="true">
+        <defs>
+          <clipPath id="like-heart-shape">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+          </clipPath>
+        </defs>
+        <g clip-path="url(#like-heart-shape)">
+          <path class="like__liquid" d="M-12 0q3-1.6 6 0t6 0 6 0 6 0 6 0 6 0 6 0 6 0V30H-12z" />
+        </g>
+        <path class="like__outline" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+      </svg>
+      <span>I liked this</span>
+    </button>
+    <span class="like__note">Remembered in this browser only</span>
+  </div>
+
   <footer>{{FOOTER}}</footer>
 </div>
+
+<script>
+// like //
+// The heart is a personal marker, not a reaction count: there is no server
+// behind a feature log to count on, so a number here would be invented. The
+// state is kept in localStorage under the page's own path, so each log
+// remembers separately. Storage can be missing or blocked (private windows,
+// sandboxed previews) — then the heart still works, it just forgets.
+
+(function () {
+  const btn = document.querySelector(".like__btn");
+  if (!btn) return;
+  const key = "feature-log-liked:" + location.pathname;
+
+  function read() {
+    try {
+      return localStorage.getItem(key) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function write(liked) {
+    try {
+      if (liked) localStorage.setItem(key, "1");
+      else localStorage.removeItem(key);
+    } catch (e) {}
+  }
+
+  btn.setAttribute("aria-pressed", String(read()));
+
+  btn.addEventListener("click", () => {
+    const liked = btn.getAttribute("aria-pressed") !== "true";
+    btn.classList.add("is-live"); // arms the motion — see the CSS
+    btn.setAttribute("aria-pressed", String(liked));
+    write(liked);
+  });
+})();
+</script>

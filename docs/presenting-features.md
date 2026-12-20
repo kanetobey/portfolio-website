@@ -188,6 +188,11 @@ set to.
 
 Change colours there once and every future log follows.
 
+Every log ends with a heart button. It's a private "I liked this" for
+whoever is reading: the state is kept in their own browser, per log, and
+there is deliberately no count next to it — a log is a static file with no
+server to count on, so any number would be made up.
+
 ---
 
 ## One thing that is NOT part of the recipe
