@@ -850,6 +850,111 @@ article p {
 }
 
 /* ==========================================================================
+   PROJECT FILTER
+   All / Games / Tools above the grid. The highlight is ONE element that
+   glides between the tabs — the labels never move — so the selection reads
+   as a single object travelling, not two unrelated repaints. script.js
+   measures the pressed tab and writes --pill-x / --pill-w; only the
+   transform animates. The tabs share one width so the pill never has to
+   change size mid-glide.
+   ========================================================================== */
+
+.project-filter {
+  position: relative;   /* the pill's offsets are measured against this box */
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: fit-content;
+  max-width: 100%;
+  /* tucks up under the heading, which leaves room for a grid, not a control */
+  margin: -1.25rem auto 2rem;
+  padding: 0.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 100px;
+}
+
+.project-filter__tab {
+  position: relative;
+  z-index: 1;           /* labels sit above the pill */
+  min-height: 2.75rem;  /* a 44px tap target */
+  min-width: 5.25rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 100px;
+  background: none;
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color var(--t-base) var(--ease), transform var(--t-fast) var(--ease-out);
+}
+
+.project-filter__tab:hover {
+  color: var(--accent);
+}
+
+.project-filter__tab[aria-pressed="true"] {
+  color: var(--on-accent);
+}
+
+.project-filter__tab:active {
+  transform: scale(0.96);
+}
+
+/* the shared focus rule squares the corners; this ring should stay a pill */
+.project-filter__tab:focus-visible {
+  border-radius: 100px;
+}
+
+.project-filter__pill {
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  left: 0;
+  width: var(--pill-w, 0px);
+  border-radius: 100px;
+  background: var(--accent);
+  transform: translateX(var(--pill-x, 0px));
+  transition: transform var(--t-slow) var(--ease-out);
+  /* stays out of the way until script.js has a real measurement for it */
+  display: none;
+}
+
+.project-filter.is-ready .project-filter__pill {
+  display: block;
+}
+
+/* Until then — and for good with JavaScript off — the pressed tab paints its
+   own background, so the label is never accent-on-nothing. */
+.project-filter:not(.is-ready) .project-filter__tab[aria-pressed="true"] {
+  background: var(--accent);
+}
+
+/* The hidden attribute alone loses to the row's display: flex. A row whose
+   cards are all filtered out is hidden too, or its margin would hold a gap
+   open in the grid. */
+#projects .about-containers[hidden],
+#projects .project-card[hidden] {
+  display: none;
+}
+
+/* cards coming back in after a filter change arrive rather than pop */
+.project-card.is-entering {
+  animation: project-card-in var(--t-slow) var(--ease-out);
+}
+
+@keyframes project-card-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+[data-weather="on"] .project-filter {
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+}
+
+/* ==========================================================================
    PROJECT CARD FLIP
    "Details" turns the card over; the back reads simple-first, then deeper.
    Only the inner element rotates — the card's own background and border

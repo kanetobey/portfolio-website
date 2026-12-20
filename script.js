@@ -244,6 +244,71 @@ function initReveal() {
 
 initReveal();
 
+// project filter //
+// The tabs above the grid show every project or just one category. The
+// highlight is a single pill that glides to the pressed tab: its position
+// and width are read off the tab itself and handed to the stylesheet as
+// custom properties, so the only thing that animates is a transform. It is
+// measured again on resize and once the webfonts land, because both change
+// how wide a tab is.
+
+(function () {
+    const filter = document.querySelector(".project-filter");
+    if (!filter) return;
+    const tabs = Array.from(filter.querySelectorAll(".project-filter__tab"));
+    const cards = Array.from(document.querySelectorAll("#projects .project-card"));
+    const rows = Array.from(document.querySelectorAll("#projects .about-containers"));
+
+    function movePill() {
+        const active = filter.querySelector('.project-filter__tab[aria-pressed="true"]');
+        if (!active) return;
+        filter.style.setProperty("--pill-x", active.offsetLeft + "px");
+        filter.style.setProperty("--pill-w", active.offsetWidth + "px");
+        // armed only once there is a real measurement — until then the
+        // pressed tab paints its own background (see style.css)
+        filter.classList.add("is-ready");
+    }
+
+    function applyFilter(name) {
+        tabs.forEach((tab) => {
+            tab.setAttribute("aria-pressed", String(tab.dataset.filter === name));
+        });
+        movePill();
+
+        cards.forEach((card) => {
+            const show = name === "all" || card.dataset.category === name;
+            // a card can't stay turned over somewhere nobody can see it —
+            // it would come back showing its back, and hold the one open
+            // slot setFlip() allows
+            if (!show && card.classList.contains("is-flipped")) setFlip(card, false, false);
+            if (show && card.hidden) {
+                card.classList.add("is-entering");
+                card.addEventListener(
+                    "animationend",
+                    () => card.classList.remove("is-entering"),
+                    { once: true }
+                );
+            }
+            card.hidden = !show;
+        });
+
+        // a row with nothing left in it would still hold its margin open
+        rows.forEach((row) => {
+            row.hidden = !row.querySelector(".project-card:not([hidden])");
+        });
+    }
+
+    filter.addEventListener("click", (event) => {
+        const tab = event.target.closest(".project-filter__tab");
+        if (!tab || tab.getAttribute("aria-pressed") === "true") return;
+        applyFilter(tab.dataset.filter);
+    });
+
+    window.addEventListener("resize", movePill);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(movePill);
+    movePill();
+})();
+
 // magnetic button //
 // The hero's main button leans toward the cursor once it comes within
 // reach, and springs back to center when it leaves. The pull is written

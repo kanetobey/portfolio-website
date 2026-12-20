@@ -342,9 +342,18 @@
 <section id="projects">
   <p data-reveal class="section__text__p1">Browse My Recent</p>
   <h1 class="title">Projects</h1>
+  <!-- Filter tabs. A card shows under a tab when its data-category matches
+       the tab's data-filter; "all" shows everything. The pill is positioned
+       by script.js. -->
+  <div class="project-filter" role="group" aria-label="Filter projects by type" data-reveal>
+    <span class="project-filter__pill" aria-hidden="true"></span>
+    <button type="button" class="project-filter__tab" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" class="project-filter__tab" data-filter="games" aria-pressed="false">Games</button>
+    <button type="button" class="project-filter__tab" data-filter="tools" aria-pressed="false">Tools</button>
+  </div>
   <div class="experience-details-container">
     <div class="about-containers">
-      <div class="details-container color-container project-card" data-reveal>
+      <div class="details-container color-container project-card" data-category="games" data-reveal>
         <div class="project-card__inner">
           <div class="project-card__front">
             <div class="article-container">
@@ -411,7 +420,7 @@
           </div>
         </div>
       </div>
-      <div class="details-container color-container project-card" data-reveal>
+      <div class="details-container color-container project-card" data-category="games" data-reveal>
         <div class="project-card__inner">
           <div class="project-card__front">
             <div class="article-container">
@@ -472,7 +481,7 @@
       </div>
     </div>
     <div class="about-containers">
-      <div class="details-container color-container project-card" data-reveal>
+      <div class="details-container color-container project-card" data-category="tools" data-reveal>
         <div class="project-card__inner">
           <div class="project-card__front">
             <div class="article-container">
@@ -531,7 +540,7 @@
           </div>
         </div>
       </div>
-      <div class="details-container color-container project-card" data-reveal>
+      <div class="details-container color-container project-card" data-category="tools" data-reveal>
         <div class="project-card__inner">
           <div class="project-card__front">
             <div class="article-container">
@@ -585,7 +594,7 @@
       </div>
     </div>
     <div class="about-containers">
-      <div class="details-container color-container project-card" data-reveal>
+      <div class="details-container color-container project-card" data-category="games" data-reveal>
         <div class="project-card__inner">
           <div class="project-card__front">
             <div class="article-container">
@@ -637,7 +646,7 @@
           </div>
         </div>
       </div>
-      <div class="details-container color-container project-card" data-reveal>
+      <div class="details-container color-container project-card" data-category="games" data-reveal>
         <div class="project-card__inner">
           <div class="project-card__front">
             <div class="article-container">
