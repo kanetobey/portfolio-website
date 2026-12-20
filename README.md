@@ -68,7 +68,9 @@ Leave off `data-span-to` and it counts to today. The text inside the span is
 only a fallback for when JavaScript is off — `formatSpan()` in `script.js`
 overwrites it on load. **To change a job, edit the dates, not the words.**
 The numbers roll into place like an odometer the first time they scroll into
-view; that's automatic and needs nothing from you.
+view, then roll again every 5–8 seconds while they're on screen. That's
+automatic; to change the timing, edit `ODO_GAP_MIN` / `ODO_GAP_MAX` in
+`script.js`.
 
 Each `<section>` starts with a small green label and then a big heading:
 

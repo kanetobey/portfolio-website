@@ -708,11 +708,14 @@ section {
 }
 
 /* NUMBER ODOMETER — script.js rebuilds each digit of a job duration as a
-   window one line tall onto a strip of 0-9. The strips start on 0 and roll
-   to their digit the first time the duration scrolls into view, so the
-   number visibly counts up to the tenure rather than just sitting there.
-   Each window is exactly one line box (same line-height, top-aligned), so
-   a rolled digit sits on the same baseline as the words beside it. */
+   window one line tall onto a strip of 0-9 (written out twice). The strips
+   start on 0 and roll to their digit the first time the duration scrolls
+   into view, so the number visibly counts up to the tenure. Every 5-8
+   seconds after that, script.js sets --turn to 1 and each strip rolls on
+   through the second 0-9 to the same digit, then jumps back unseen
+   (.is-snapping). Each window is exactly one line box (same line-height,
+   top-aligned), so a rolled digit sits on the same baseline as the words
+   beside it. The 900ms / 110ms timings are mirrored in script.js. */
 .odo {
   --odo-lh: 1.5;
   display: inline-block;
@@ -734,7 +737,13 @@ section {
 }
 
 .is-rolled .odo__strip {
-  transform: translateY(calc(var(--d) * var(--odo-lh) * -1em));
+  transform: translateY(
+    calc((var(--d) + var(--turn, 0) * 10) * var(--odo-lh) * -1em)
+  );
+}
+
+.is-snapping .odo__strip {
+  transition: none;
 }
 
 .entry__name {

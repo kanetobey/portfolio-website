@@ -134,10 +134,16 @@ function updateSpans() {
 
 // number odometer //
 // A duration like "2 years 1 month" is rebuilt so every digit is a small
-// window onto a strip of 0-9 (see .odo in style.css). The strips sit on 0
-// until the duration scrolls into view, then roll to their digit. The real
-// sentence stays in the page for screen readers; the rolling copy is
-// hidden from them.
+// window onto a strip of digits (see .odo in style.css). The strips sit on 0
+// until the duration scrolls into view, then roll to their digit. After
+// that, every 5-8 seconds while it is on screen, each digit rolls one full
+// turn and lands on itself again. The real sentence stays in the page for
+// screen readers; the rolling copy is hidden from them.
+
+const ODO_ROLL = 900; // ms one digit takes to roll — matches .odo__strip
+const ODO_STAGGER = 110; // ms each later digit waits — matches .odo__strip
+const ODO_GAP_MIN = 5000; // shortest wait between repeat rolls
+const ODO_GAP_MAX = 8000; // longest wait between repeat rolls
 
 function buildOdometer(el, text) {
     const spoken = document.createElement("span");
@@ -158,9 +164,11 @@ function buildOdometer(el, text) {
         strip.className = "odo__strip";
         strip.style.setProperty("--d", char);
         strip.style.setProperty("--i", index++); // later digits start later
-        for (let n = 0; n <= 9; n++) {
+        // 0-9 twice: the second run is what a repeat roll travels through,
+        // so the digit keeps turning the same way instead of rewinding
+        for (let n = 0; n <= 19; n++) {
             const digit = document.createElement("span");
-            digit.textContent = n;
+            digit.textContent = n % 10;
             strip.append(digit);
         }
         cell.append(strip);
@@ -176,10 +184,34 @@ function buildOdometer(el, text) {
         el.classList.add("is-rolled");
         return;
     }
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let inView = false;
+
+    function scheduleRoll() {
+        const gap = ODO_GAP_MIN + Math.random() * (ODO_GAP_MAX - ODO_GAP_MIN);
+        setTimeout(rollAgain, gap);
+    }
+
+    // Roll every digit on one full turn, then, once they have all landed,
+    // jump back to the same digit in the first run of 0-9. The jump is
+    // invisible (same digit, no transition) and leaves room to roll again.
+    function rollAgain() {
+        scheduleRoll();
+        if (!inView || document.hidden || reduced.matches) return;
+        el.style.setProperty("--turn", 1);
+        setTimeout(() => {
+            el.classList.add("is-snapping");
+            el.style.removeProperty("--turn");
+            void el.offsetWidth; // apply the jump before transitions come back
+            el.classList.remove("is-snapping");
+        }, ODO_ROLL + (index - 1) * ODO_STAGGER + 150);
+    }
+
     const observer = new IntersectionObserver((entries) => {
-        if (!entries[0].isIntersecting) return;
+        inView = entries[0].isIntersecting;
+        if (!inView || el.classList.contains("is-rolled")) return;
         el.classList.add("is-rolled");
-        observer.disconnect();
+        if (index) scheduleRoll(); // "Less than a month" has nothing to roll
     });
     observer.observe(el);
 }

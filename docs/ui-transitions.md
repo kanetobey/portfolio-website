@@ -292,9 +292,12 @@ a registered custom property on a counter).
 
 **On this site:** ✅ Shipped — the self-computing job durations in the
 Experience box (`data-span-from` spans). Each digit rolls up from 0 the
-first time the duration scrolls into view, then sits still
-(`buildOdometer` in `script.js`, `.odo` in `style.css`). Screen readers
-get the plain sentence, never the rolling digits.
+first time the duration scrolls into view, then every 5–8 seconds it rolls
+one full turn and lands on the same digit again, for as long as it is on
+screen (`buildOdometer` in `script.js`, `.odo` in `style.css`). The repeat
+is skipped off screen, in a background tab, and for anyone who asks for
+reduced motion. Screen readers get the plain sentence, never the rolling
+digits.
 
 ---
 
