@@ -1,13 +1,15 @@
-# 20 High-Craft UI Transitions
+# 20 High-Craft UI Transitions + 9 Web Effects
 
 A reference for the micro-interactions from the two-part reel series
 "10 High Craft Transitions AI Won't Do Unless You Ask" (@theecommguy) —
 items 1–10 from part one, 11–20 from part two. Each entry covers what the
 effect looks like, why it feels good, how it's built at a high level, and
-where it could fit on this portfolio site. The short list of the ones worth
-actually adding here is at the bottom.
+where it could fit on this portfolio site. Part 3 adds the nine heavier
+"web effects" (E1–E9) from the web effects brief, with the rules that
+brief sets for them. The short list of what's worth actually adding here
+is at the bottom.
 
-A shared rule across all twenty: they animate **real state** (on/off,
+A shared rule across the twenty transitions: they animate **real state** (on/off,
 loading, selected, deleting) rather than decorating for its own sake.
 That's what separates "high craft" from "busy". This site's motion system
 already follows that rule — see the `--t-*` and `--ease-*` tokens in
@@ -481,6 +483,219 @@ delete flow chains them: hold fills → row collapses.
 
 ---
 
+# Part 3 — Web effects
+
+Nine larger effects from the web effects brief, numbered E1–E9 so they
+don't collide with the transitions above. These are a different weight
+class: the twenty transitions are a few lines of CSS on a control, while
+most of these are a canvas, a shader or a library. The brief's rules and
+working method are kept with them, below the nine.
+
+Reference demos — to look at, never to copy code or assets from:
+`getlayers.ai/layer/` altitude, dantora, relay, stride, northwall,
+stackside, creative-director, herbier-blanc.
+
+One of the nine is a duplicate of a transition already in this file and
+two are close cousins; each of those says so.
+
+## E1) Fluid sim
+
+**What you see:** A soft, inky field behind the page content. Moving the
+pointer stirs it — color and motion swirl out from the cursor and fade.
+
+**Why it feels good:** The page answers every movement, so even an empty
+hero feels alive. It's atmosphere, not information.
+
+**How it's built:** A WebGL canvas behind the content running a fluid
+simulation; pointer movement adds velocity and color that swirl and fade.
+Cap the simulation resolution, and pause it when the canvas is off-screen
+or the tab is hidden.
+
+**On this site:** Not built, and not recommended. Weather mode already
+owns the "living background" slot (a 2D canvas sky behind the content),
+and two animated backgrounds would fight. It is also the heaviest effect
+here for a phone: a shader running every frame.
+
+---
+
+## E2) Image trail
+
+**What you see:** Moving the pointer leaves a trail of images behind it —
+a new one appears every few centimetres of travel, then shrinks and fades.
+
+**Why it feels good:** It turns idle cursor movement into a quick flick
+through the work. Fast, playful, very "studio site".
+
+**How it's built:** Track pointer distance; every ~90px, show the next
+image from a list at the pointer position, then fade and scale it out.
+Reuse a small pool of elements rather than creating new ones, and preload
+the images.
+
+**On this site:** Not built. It could run in the hero using the six
+project thumbnails, but it is a pointer effect: phones would need a drag
+or scroll-triggered version, and the hero already has the label decode
+and the magnetic button. Low priority.
+
+---
+
+## E3) Scroll-driven 3D
+
+**What you see:** A 3D scene behind or beside the text whose camera or
+object moves as you scroll — scroll down and you travel through it; scroll
+back and it rewinds.
+
+**Why it feels good:** Scroll becomes a scrubber, so the reader controls
+the pace. Nothing plays without them.
+
+**How it's built:** A Three.js scene whose camera or object follows a path
+tied to scroll progress, not to time. Lazy-load the scene, and keep the
+text readable over it.
+
+**On this site:** Not built, and not a fit: there is no 3D subject to
+show, and it means loading a large 3D library for decoration.
+
+---
+
+## E4) 3D carousel
+
+**What you see:** Cards arranged around an invisible cylinder. Dragging,
+swiping or scrolling spins it; the card facing you is the active one.
+
+**Why it feels good:** The ring shows there is more on either side, and
+spinning it by hand is more satisfying than pressing an arrow.
+
+**How it's built:** Cards placed around a virtual cylinder with CSS 3D
+transforms (`rotateY` plus `translateZ`); drag, swipe or scroll rotates
+the whole ring. The front card is the active one and must be keyboard
+reachable.
+
+**Close cousin of #19 (Carousel depth):** both put one card forward. #19
+fakes depth on a flat row with scale, opacity and `z-index`; this one is a
+real 3D ring you rotate. Same job, different build and feel.
+
+**On this site:** Not built, for the same reason as #19: it would hide all
+but one or two projects at a time, and a resume's job is to show them all.
+
+---
+
+## E5) Mask reveal
+
+**What you see:** A photo doesn't fade in — it is uncovered. A shape
+(a wipe, a growing circle, a set of bars) opens to show the picture.
+
+**Why it feels good:** A reveal has a direction and an edge, so the image
+feels placed on the page rather than loaded onto it.
+
+**How it's built:** Reveal the photo through an animated `clip-path` or
+`mask`, triggered when it scrolls into view or on interaction.
+
+**Close cousin of #11 (Dark mode wipe):** the same technique, an animated
+`clip-path`. #11 uncovers the whole page's new theme from the toggle; this
+uncovers a single photo.
+
+**On this site:** Not built — and the best fit of the nine. The About
+photo and the project thumbnails sit inside blocks the scroll-reveal
+system (`data-reveal`) already brings in, so a mask reveal is a CSS change
+on state that already exists: no canvas, no library, almost no cost.
+
+---
+
+## E6) Halftone shader
+
+**What you see:** An image or video drawn as a grid of dots, like
+newsprint — bigger dots where the picture is dark, smaller where it's
+light.
+
+**Why it feels good:** It gives ordinary photos a strong, consistent
+printed look, and it holds up when the image moves.
+
+**How it's built:** A fragment shader samples the image or video and draws
+dots sized by brightness. The plain image must be there as the fallback.
+
+**On this site:** Not built. The hero portrait is the only candidate. It
+is a look rather than a response to anything, so it is optional: worth it
+only if the site wants one showpiece effect.
+
+---
+
+## E7) Text scramble — already here as #13
+
+Characters cycle through random glyphs and settle left to right, with the
+real text kept in the DOM for screen readers, run once and not on a loop.
+That is **#13 Text decode**, shipped on the section labels. Not added a
+second time; the brief's rules for it (real text in the DOM, one run)
+are the ones #13 already follows.
+
+---
+
+## E8) Ripple
+
+**What you see:** Touching or pointing at an image sends ripples out from
+that spot, bending the picture like the surface of water, then settling.
+
+**Why it feels good:** It makes a flat image feel like a surface you can
+touch. Unlike most pointer effects it works naturally with a tap.
+
+**How it's built:** A displacement shader; ripples start at the pointer or
+tap position and decay.
+
+**On this site:** Not built. It could sit on the hero portrait, but it
+answers no state — nothing happened except a touch — so it is decoration.
+
+---
+
+## E9) Hover preview
+
+**What you see:** A plain list of links. Hovering one makes a floating
+image appear and follow the pointer, showing that item.
+
+**Why it feels good:** The list stays compact and scannable, and the
+picture shows up only for the item you're considering.
+
+**How it's built:** A list of links plus one floating image element that
+follows the pointer and swaps its source for the hovered item. On touch
+screens the previews must show inline or on tap.
+
+**Not a duplicate of E2 (Image trail):** both float images at the pointer.
+The trail is ambient and cycles through images as you move; the preview is
+tied to one link and tells you about it.
+
+**On this site:** Not built. The project cards already show their
+thumbnails, so there is no text-only list for it to help. It would fit if
+a compact project list or a feature-log index is added.
+
+---
+
+## Rules for every effect (from the brief)
+
+- **Mobile first.** Design at 390px wide, respect safe-area insets, use
+  touch-friendly tap targets. No hover-only behaviour: every cursor effect
+  needs a touch equivalent (tap, drag or scroll-triggered), and E9 must
+  show previews inline or on tap on touch screens.
+- **Reduced motion.** Respect `prefers-reduced-motion`: swap to a static
+  or gentle version.
+- **Performance budget.** Stay near 60fps on a mid-range phone. If the
+  device is weak or WebGL is missing, fall back to a static image or a
+  CSS-only version. Never block the page loading on an effect.
+- **One or two effects per page, at most.** They support the content.
+- **Accessibility.** Content stays readable, selectable and keyboard
+  navigable; nothing essential lives only inside a canvas.
+- **Assets.** Only own or properly licensed images and fonts.
+
+## How to work on an effect (from the brief)
+
+1. Ask which page and which effect(s), and what the page is for.
+2. Build each effect as a small self-contained component with a demo
+   page, so it can be reused across projects.
+3. Show desktop and 390px mobile versions, plus the reduced-motion
+   fallback, before wiring it into the real site.
+4. State the performance cost in plain words, and say so if an effect is
+   a bad fit for the page.
+5. Keep reusable components in a shared folder or repo (`web-effects`)
+   with a short README per effect.
+
+---
+
 # Which of these fit this portfolio
 
 The honest shortlist, best fit first. "Fit" means the site already has the
@@ -517,6 +732,21 @@ animate until the feature existed, so each arrived together with it.
 **No home here (toolbox only):** hold to confirm (#2), search expand (#8),
 velocity tilt (#9), drag lift (#14), avatar fan-out (#15), swipe actions
 (#17), carousel depth (#19), delete collapse (#20).
+
+**The nine web effects (Part 3):** one is already here, one is a good
+next step, and the rest are weighed against the brief's own limit of one
+or two effects per page — a page that already carries twelve transitions.
+
+- **Already shipped:** text scramble (E7), as text decode (#13).
+- **Best next:** mask reveal (E5) on the About photo and the project
+  thumbnails. CSS only, and it animates a reveal that already happens.
+- **Possible as a single showpiece, pick at most one:** halftone shader
+  (E6) on the hero portrait, or image trail (E2) in the hero.
+- **Only with a new feature:** hover preview (E9), if a text-only project
+  list or feature-log index is added.
+- **Not recommended here:** fluid sim (E1) — weather mode already fills
+  that slot; scroll-driven 3D (E3) — nothing to show in 3D; 3D carousel
+  (E4) — hides the projects; ripple (E8) — decoration with no state.
 
 ---
 
