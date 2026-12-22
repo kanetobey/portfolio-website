@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Card tilt — web effects demo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../shared/demo.css">
+<link rel="stylesheet" href="card-tilt.css">
+</head>
+<body>
+<div class="demo-bar">
+  <p class="demo-bar__name">2 · Card tilt</p>
+  <button class="demo-btn demo-btn--main" type="button" data-demo="replay">Replay</button>
+  <button class="demo-btn" type="button" data-demo="reduce" aria-pressed="false">Reduced motion</button>
+  <button class="demo-btn" type="button" data-demo="dark" aria-pressed="false">Dark</button>
+</div>
+
+<main class="demo-stage">
+  <p class="demo-note"><strong>With a mouse:</strong> move over a card. It leans toward the pointer and a soft light follows along the surface and the border. <strong>On a phone:</strong> scroll down. Each card gets one band of light as it comes into view. Replay plays that sweep again, on any device.</p>
+
+  <p class="demo-label">Browse my recent</p>
+  <h1 class="demo-heading">Projects</h1>
+
+  <div class="grid">
+    <article class="card" data-tilt>
+      <img class="card__img" src="../demo-assets/cuh-golf.webp" alt="Cuh Golf title screen" width="900" height="675">
+      <h2 class="card__title">Cuh Golf</h2>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+    <article class="card" data-tilt>
+      <img class="card__img" src="../demo-assets/nba-hangman.webp" alt="NBA Hangman game board" width="900" height="900">
+      <h2 class="card__title">NBA Hangman</h2>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+    <article class="card" data-tilt>
+      <img class="card__img" src="../demo-assets/qr-generator.webp" alt="QR Code Generator form" width="900" height="675">
+      <h2 class="card__title">QR Code Generator</h2>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+    <article class="card" data-tilt>
+      <img class="card__img" src="../demo-assets/sneaky-links.webp" alt="Sneaky Links tournament listing" width="900" height="900">
+      <h2 class="card__title">Sneaky Links</h2>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+  </div>
+</main>
+
+<script src="card-tilt.js"></script>
+<script src="../shared/demo.js"></script>
+<script>
+document.addEventListener("demo:replay", () => {
+    window.scrollTo(0, 0);
+    // On touch, init() re-arms the one-time sweep for each card. With a
+    // mouse the tilt just follows the pointer, so Replay instead previews
+    // the sweep that touch screens get.
+    WebEffects.cardTilt.init();
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    document.querySelectorAll("[data-tilt]").forEach((card, n) =>
+        setTimeout(() => WebEffects.cardTilt.sweep(card), n * 140)
+    );
+});
+</script>
+</body>
+</html>

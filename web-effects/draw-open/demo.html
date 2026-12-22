@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Draw-open pictures — web effects demo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../shared/demo.css">
+<link rel="stylesheet" href="draw-open.css">
+<style>
+  .about {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    margin-bottom: 3.5rem;
+  }
+  .about__pic {
+    flex: 0 0 min(19rem, 42%);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--accent-wash);
+  }
+  .about__pic > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .about p {
+    margin: 0;
+    max-width: 46ch;
+    color: var(--ink-soft);
+  }
+  @media (max-width: 34rem) {
+    .about {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1.25rem;
+    }
+    .about__pic {
+      flex-basis: auto;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <p class="demo-bar__name">4 · Draw-open pictures</p>
+  <button class="demo-btn demo-btn--main" type="button" data-demo="replay">Replay</button>
+  <button class="demo-btn" type="button" data-demo="reduce" aria-pressed="false">Reduced motion</button>
+  <button class="demo-btn" type="button" data-demo="dark" aria-pressed="false">Dark</button>
+</div>
+
+<main class="demo-stage">
+  <p class="demo-note"><strong>What to look for:</strong> each picture is uncovered from its top edge while the image inside eases back into place. The About photo opens from the left to show a second direction. Scroll down for the project thumbnails.</p>
+
+  <p class="demo-label">Get to know more</p>
+  <h1 class="demo-heading">About Me</h1>
+  <section class="about">
+    <div class="about__pic" data-draw-open="left">
+      <img src="../demo-assets/about.webp" alt="Side profile portrait of Kane Tobey" width="800" height="800">
+    </div>
+    <p>The photo's frame draws open as this section comes into view. The text beside it does not move, so nothing has to be read twice.</p>
+  </section>
+
+  <p class="demo-label">Browse my recent</p>
+  <h2 class="demo-heading">Projects</h2>
+  <div class="grid">
+    <article class="card">
+      <div class="card__frame" data-draw-open><img src="../demo-assets/cuh-golf.webp" alt="Cuh Golf title screen" width="900" height="675"></div>
+      <h3 class="card__title">Cuh Golf</h3>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+    <article class="card">
+      <div class="card__frame" data-draw-open><img src="../demo-assets/nba-hangman.webp" alt="NBA Hangman game board" width="900" height="900"></div>
+      <h3 class="card__title">NBA Hangman</h3>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+    <article class="card">
+      <div class="card__frame" data-draw-open><img src="../demo-assets/qr-generator.webp" alt="QR Code Generator form" width="900" height="675"></div>
+      <h3 class="card__title">QR Code Generator</h3>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+    <article class="card">
+      <div class="card__frame" data-draw-open><img src="../demo-assets/sneaky-links.webp" alt="Sneaky Links tournament listing" width="900" height="900"></div>
+      <h3 class="card__title">Sneaky Links</h3>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+  </div>
+</main>
+
+<script src="draw-open.js"></script>
+<script src="../shared/demo.js"></script>
+<script>
+document.addEventListener("demo:replay", () => {
+    window.scrollTo(0, 0);
+    WebEffects.drawOpen.replay();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Halftone portrait — web effects demo</title>
+<script>document.documentElement.classList.add("fx-js");</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../shared/demo.css">
+<link rel="stylesheet" href="halftone-portrait.css">
+<style>
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3.5rem;
+    padding: 2rem 0 1rem;
+  }
+  .hero__pic {
+    flex: 0 0 auto;
+    width: min(22rem, 78vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--accent-wash);
+    color: var(--accent); /* the dot ink */
+  }
+  .hero__pic > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero__name {
+    margin: 0;
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .hero__role {
+    margin: 0.4rem 0 0;
+    color: var(--ink-soft);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+  @media (max-width: 48rem) {
+    .hero {
+      flex-direction: column;
+      gap: 1.75rem;
+      text-align: center;
+    }
+    .hero .demo-label {
+      justify-content: center;
+    }
+    .hero__name {
+      font-size: 2.4rem;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <p class="demo-bar__name">3 · Halftone portrait</p>
+  <button class="demo-btn demo-btn--main" type="button" data-demo="replay">Replay</button>
+  <button class="demo-btn" type="button" data-demo="reduce" aria-pressed="false">Reduced motion</button>
+  <button class="demo-btn" type="button" data-demo="dark" aria-pressed="false">Dark</button>
+</div>
+
+<main class="demo-stage">
+  <p class="demo-note"><strong>What to look for:</strong> the portrait arrives as dots that swell in from the bottom, then give way to the real photo. It plays once when the page loads and ends on the normal image. Press Replay to see it again.</p>
+
+  <section class="hero">
+    <div class="hero__pic" data-halftone>
+      <img src="../demo-assets/portrait.webp" alt="Kane Tobey profile picture" width="800" height="800">
+    </div>
+    <div>
+      <p class="demo-label">Hello, I'm</p>
+      <h1 class="hero__name">Kane Tobey</h1>
+      <p class="hero__role">Information Technology Professional</p>
+    </div>
+  </section>
+</main>
+
+<script src="halftone-portrait.js"></script>
+<script src="../shared/demo.js"></script>
+<script>
+document.addEventListener("demo:replay", () => {
+    document.querySelectorAll("[data-halftone]").forEach(WebEffects.halftone.play);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>All four together — web effects demo</title>
+<script>document.documentElement.classList.add("fx-js");</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../shared/demo.css">
+<link rel="stylesheet" href="../deal-in/deal-in.css">
+<link rel="stylesheet" href="../card-tilt/card-tilt.css">
+<link rel="stylesheet" href="../halftone-portrait/halftone-portrait.css">
+<link rel="stylesheet" href="../draw-open/draw-open.css">
+<style>
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3.5rem;
+    min-height: 68vh;
+    padding: 1rem 0 2rem;
+  }
+  .hero__pic {
+    flex: 0 0 auto;
+    width: min(20rem, 72vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--accent-wash);
+    color: var(--accent);
+  }
+  .hero__pic > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero__name {
+    margin: 0;
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .hero__role {
+    margin: 0.4rem 0 0;
+    color: var(--ink-soft);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+  @media (max-width: 48rem) {
+    .hero {
+      flex-direction: column;
+      gap: 1.75rem;
+      text-align: center;
+    }
+    .hero .demo-label {
+      justify-content: center;
+    }
+    .hero__name {
+      font-size: 2.4rem;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <p class="demo-bar__name">All four together</p>
+  <button class="demo-btn demo-btn--main" type="button" data-demo="replay">Replay</button>
+  <button class="demo-btn" type="button" data-demo="reduce" aria-pressed="false">Reduced motion</button>
+  <button class="demo-btn" type="button" data-demo="dark" aria-pressed="false">Dark</button>
+</div>
+
+<main class="demo-stage">
+  <section class="hero">
+    <div class="hero__pic" data-halftone>
+      <img src="../demo-assets/portrait.webp" alt="Kane Tobey profile picture" width="800" height="800">
+    </div>
+    <div>
+      <p class="demo-label">Hello, I'm</p>
+      <h1 class="hero__name">Kane Tobey</h1>
+      <p class="hero__role">Information Technology Professional</p>
+    </div>
+  </section>
+
+  <p class="demo-label">Browse my recent</p>
+  <h2 class="demo-heading">Projects</h2>
+  <p class="demo-note">The cards are dealt in, each thumbnail draws open as its card lands, and the cards tilt under a mouse (or catch one sweep of light on a phone).</p>
+
+  <div class="grid" data-deal>
+    <article class="card" data-tilt>
+      <div class="card__frame" data-draw-open data-draw-delay="380"><img src="../demo-assets/cuh-golf.webp" alt="Cuh Golf title screen" width="900" height="675"></div>
+      <h3 class="card__title">Cuh Golf</h3>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+    <article class="card" data-tilt>
+      <div class="card__frame" data-draw-open data-draw-delay="380"><img src="../demo-assets/nba-hangman.webp" alt="NBA Hangman game board" width="900" height="900"></div>
+      <h3 class="card__title">NBA Hangman</h3>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+    <article class="card" data-tilt>
+      <div class="card__frame" data-draw-open data-draw-delay="380"><img src="../demo-assets/qr-generator.webp" alt="QR Code Generator form" width="900" height="675"></div>
+      <h3 class="card__title">QR Code Generator</h3>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+    <article class="card" data-tilt>
+      <div class="card__frame" data-draw-open data-draw-delay="380"><img src="../demo-assets/sneaky-links.webp" alt="Sneaky Links tournament listing" width="900" height="900"></div>
+      <h3 class="card__title">Sneaky Links</h3>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+    <article class="card" data-tilt>
+      <div class="card__frame" data-draw-open data-draw-delay="380"><img src="../demo-assets/pocket-bird.png" alt="Pocket Bird game screen" width="1080" height="1080"></div>
+      <h3 class="card__title">Pocket Bird</h3>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+    <article class="card" data-tilt>
+      <div class="card__frame" data-draw-open data-draw-delay="380"><img src="../demo-assets/murder-cycle.webp" alt="Murder-Cycle game screen" width="1200" height="900"></div>
+      <h3 class="card__title">Murder-Cycle</h3>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+  </div>
+</main>
+
+<script src="../halftone-portrait/halftone-portrait.js"></script>
+<script src="../deal-in/deal-in.js"></script>
+<script src="../draw-open/draw-open.js"></script>
+<script src="../card-tilt/card-tilt.js"></script>
+<script src="../shared/demo.js"></script>
+<script>
+document.addEventListener("demo:replay", () => {
+    window.scrollTo(0, 0);
+    document.querySelectorAll("[data-halftone]").forEach(WebEffects.halftone.play);
+    WebEffects.drawOpen.replay();
+    WebEffects.dealIn.deal(document.querySelector("[data-deal]"));
+    WebEffects.cardTilt.init();
+});
+</script>
+</body>
+</html>

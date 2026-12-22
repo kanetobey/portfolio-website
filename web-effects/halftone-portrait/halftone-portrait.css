@@ -1,0 +1,63 @@
+/* HALFTONE PORTRAIT — a photo arrives as newsprint dots that develop from
+   the bottom up, then resolve into the real photo.
+
+   States, set by halftone-portrait.js on the [data-halftone] wrapper:
+     (none)          before the script runs, or without it: the plain photo
+     .is-developing  dots on a canvas above; the photo below is uncovered
+                     from the bottom by a mask the script moves
+     .is-developed   finished: canvas gone, plain photo, nothing running
+
+   The dots take their colour from the wrapper's `color`, so set that to
+   the ink you want (an accent reads better than black). */
+
+[data-halftone] {
+  position: relative;
+}
+
+.halftone__dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.is-developing > img {
+  -webkit-mask-image: linear-gradient(
+    to top,
+    #000 var(--halftone-solid, -40%),
+    transparent var(--halftone-edge, -20%)
+  );
+  mask-image: linear-gradient(
+    to top,
+    #000 var(--halftone-solid, -40%),
+    transparent var(--halftone-edge, -20%)
+  );
+}
+
+/* OPTIONAL, to stop the photo flashing before the dots start: add the class
+   "fx-js" to <html> from a one-line script in the <head>. The photo is then
+   held back until the script takes over. If the script never arrives, the
+   animation below shows the photo anyway after four seconds. */
+.fx-js [data-halftone]:not(.is-developing):not(.is-developed) > img {
+  opacity: 0;
+  animation: halftone-failsafe 0s linear 4s forwards;
+}
+
+@keyframes halftone-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-js [data-halftone] > img {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}
+
+.fx-reduce [data-halftone] > img {
+  opacity: 1 !important;
+  animation: none !important;
+}

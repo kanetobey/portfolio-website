@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deal-in cards — web effects demo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../shared/demo.css">
+<link rel="stylesheet" href="deal-in.css">
+</head>
+<body>
+<div class="demo-bar">
+  <p class="demo-bar__name">1 · Deal-in cards</p>
+  <button class="demo-btn demo-btn--main" type="button" data-demo="replay">Replay</button>
+  <button class="demo-btn" type="button" data-demo="reduce" aria-pressed="false">Reduced motion</button>
+  <button class="demo-btn" type="button" data-demo="dark" aria-pressed="false">Dark</button>
+</div>
+
+<main class="demo-stage">
+  <p class="demo-note"><strong>What to look for:</strong> the cards land one after another, each from a slight angle, as they come into view. Scroll down for the rest, then try the tabs: changing the filter deals the matching cards again.</p>
+
+  <p class="demo-label">Browse my recent</p>
+  <h1 class="demo-heading">Projects</h1>
+
+  <div class="tabs" role="group" aria-label="Filter projects by type">
+    <button type="button" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" data-filter="games" aria-pressed="false">Games</button>
+    <button type="button" data-filter="tools" aria-pressed="false">Tools</button>
+  </div>
+
+  <div class="grid" data-deal>
+    <article class="card" data-category="games">
+      <img class="card__img" src="../demo-assets/cuh-golf.webp" alt="Cuh Golf title screen" width="900" height="675">
+      <h2 class="card__title">Cuh Golf</h2>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+    <article class="card" data-category="games">
+      <img class="card__img" src="../demo-assets/nba-hangman.webp" alt="NBA Hangman game board" width="900" height="900">
+      <h2 class="card__title">NBA Hangman</h2>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+    <article class="card" data-category="tools">
+      <img class="card__img" src="../demo-assets/qr-generator.webp" alt="QR Code Generator form" width="900" height="675">
+      <h2 class="card__title">QR Code Generator</h2>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+    <article class="card" data-category="tools">
+      <img class="card__img" src="../demo-assets/sneaky-links.webp" alt="Sneaky Links tournament listing" width="900" height="900">
+      <h2 class="card__title">Sneaky Links</h2>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+    <article class="card" data-category="games">
+      <img class="card__img" src="../demo-assets/pocket-bird.png" alt="Pocket Bird game screen" width="1080" height="1080">
+      <h2 class="card__title">Pocket Bird</h2>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+    <article class="card" data-category="games">
+      <img class="card__img" src="../demo-assets/murder-cycle.webp" alt="Murder-Cycle game screen" width="1200" height="900">
+      <h2 class="card__title">Murder-Cycle</h2>
+      <div class="card__btns"><span class="pill">Live Demo</span><span class="pill pill--fill">Details</span></div>
+    </article>
+  </div>
+</main>
+
+<script src="deal-in.js"></script>
+<script src="../shared/demo.js"></script>
+<script>
+(function () {
+    const grid = document.querySelector("[data-deal]");
+    const tabs = document.querySelector(".tabs");
+
+    tabs.addEventListener("click", (event) => {
+        const tab = event.target.closest("[data-filter]");
+        if (!tab) return;
+        tabs.querySelectorAll("[data-filter]").forEach((t) =>
+            t.setAttribute("aria-pressed", String(t === tab))
+        );
+        grid.querySelectorAll(".card").forEach((card) => {
+            card.hidden = tab.dataset.filter !== "all" && card.dataset.category !== tab.dataset.filter;
+        });
+        WebEffects.dealIn.deal(grid);
+    });
+
+    document.addEventListener("demo:replay", () => {
+        window.scrollTo(0, 0);
+        WebEffects.dealIn.deal(grid);
+    });
+})();
+</script>
+</body>
+</html>

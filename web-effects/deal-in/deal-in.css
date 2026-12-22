@@ -1,0 +1,39 @@
+/* DEAL-IN — cards land one after another like a dealt hand.
+
+   deal-in.js marks each card and sets where it is dealt from:
+     --deal-x   sideways start offset (toward the middle of the group)
+     --deal-r   starting tilt, alternating left and right
+     --deal-i   its place in the current batch, for the stagger
+
+   Nothing here applies until the script adds .deal-ready, so with
+   JavaScript off the cards are simply there. Once a card has landed the
+   script strips these classes again, so the host's own hover and press
+   styles are never fighting leftover transforms. */
+
+.deal-ready .deal-card {
+  opacity: 0;
+  transform: translate3d(var(--deal-x, 0px), var(--deal-y, -5.5rem), 0)
+    rotate(var(--deal-r, -6deg)) scale(0.9);
+  /* The host card may transition its own transform (a hover lift, say).
+     Without this the card would glide to this start position instead of
+     jumping to it, and the deal would begin from wherever it had got to. */
+  transition: none;
+}
+
+.deal-ready .deal-card.is-dealt {
+  opacity: 1;
+  transform: none;
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms linear;
+  transition-delay: calc(var(--deal-i, 0) * 110ms);
+}
+
+/* Reduced motion: no travel and no tilt. The cards fade in where they sit. */
+.deal-ready.deal-gentle .deal-card {
+  transform: none;
+}
+
+.deal-ready.deal-gentle .deal-card.is-dealt {
+  transition: opacity 260ms linear;
+  transition-delay: calc(var(--deal-i, 0) * 60ms);
+}
