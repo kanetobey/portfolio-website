@@ -26,6 +26,7 @@ Then open http://localhost:8000.
 | `mediaqueries.css` | Only the responsive rules (tablet and phone) |
 | `script.js` | Hamburger menu, light/dark toggle, card flip, project filter, copy button + toasts, contact form |
 | `weather.js` | Weather mode — the live sky. Nothing else touches it |
+| `signals.js` | Tells the crash log when the page breaks (see "Crash log") |
 | `assets/` | Images, icons, and the resume PDF |
 | `docs/` | How new work gets written up — see [presenting-features.md](docs/presenting-features.md) |
 
@@ -243,3 +244,17 @@ var CACHE_TTL = 10 * 60 * 1000;   // how long before it refetches
 
 Netlify is connected to this repo. Pushing to `main` deploys automatically —
 there's no build step, so the site is live within about a minute.
+
+## Crash log
+
+If the page breaks in someone's browser, `signals.js` tells the shared crash log at
+[murder-cycle.netlify.app/crashes](https://murder-cycle.netlify.app/crashes). It sends the error,
+file, line, browser and a random id made at the first crash. It sends nothing until something
+breaks, and nothing at all with Do Not Track on. The original of the file is in the
+Murder-Cycle repo: change it there, then copy it here.
+
+Its tag sits on line 8 of `index.html`, in what was an empty line, so the line numbers above still hold.
+
+## Change log
+
+- **2026-12-30** — Added the crash log: `signals.js` and its tag in `index.html`.
