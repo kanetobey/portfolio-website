@@ -28,6 +28,7 @@ Then open http://localhost:8000.
 | `weather.js` | Weather mode — the live sky. Nothing else touches it |
 | `signals.js` | Tells the crash log when the page breaks (see "Crash log") |
 | `assets/` | Images, icons, and the resume PDF |
+| `tests/` | The checks that run on every pull request (see "Tests") |
 | `docs/` | How new work gets written up — see [presenting-features.md](docs/presenting-features.md) |
 
 ## Where to change text
@@ -36,21 +37,21 @@ Everything you'd want to reword lives in `index.html`, in this order:
 
 | Line | What it is |
 | --- | --- |
-| 42, 80 | Your name in the top-left corner — **change both**, one is for desktop and one is for mobile |
-| 136–138 | The intro: "Hello, I'm" / your name / your job title |
-| 142 | Which file the **Download CV** button opens |
-| 197, 201 | The Experience box — job titles and their **start dates** (see below) |
-| 213–220 | The Education box — your degrees |
-| 226–229 | The About Me paragraph |
-| 241–334 | Skills lists — Development, Information Technology, Quality Assurance |
-| 350–352 | The project filter tabs — All / Games / Tools (see "Adding a project") |
-| 366, 433, 494, 553, 607, 659 | Project names (each name also repeats on the card's back) |
-| 714, 739 | Contact email and LinkedIn |
-| 721, 793 | The email again — what the copy button copies, and the fallback in the form's error message. **Change these with line 714** |
-| 722 | The "Email copied" pop-up text |
-| 761–779 | The contact form — its heading, field labels and button text |
-| 788, 792 | The form's "Message sent" confirmation and its "didn't send" error |
-| 808 | Copyright line in the footer |
+| 49, 87 | Your name in the top-left corner — **change both**, one is for desktop and one is for mobile |
+| 143–145 | The intro: "Hello, I'm" / your name / your job title |
+| 149 | Which file the **Download CV** button opens |
+| 204, 208 | The Experience box — job titles and their **start dates** (see below) |
+| 220–227 | The Education box — your degrees |
+| 233–236 | The About Me paragraph |
+| 248–341 | Skills lists — Development, Information Technology, Quality Assurance |
+| 357–359 | The project filter tabs — All / Games / Tools (see "Adding a project") |
+| 373, 440, 501, 560, 614, 666 | Project names (each name also repeats on the card's back) |
+| 721, 746 | Contact email and LinkedIn |
+| 728, 800 | The email again — what the copy button copies, and the fallback in the form's error message. **Change these with line 721** |
+| 729 | The "Email copied" pop-up text |
+| 768–786 | The contact form — its heading, field labels and button text |
+| 795, 799 | The form's "Message sent" confirmation and its "didn't send" error |
+| 815 | Copyright line in the footer |
 
 The page title and the description that shows up in Google are lines 6–7.
 
@@ -88,24 +89,24 @@ in that order down the page.
 
 ## Two things to watch out for
 
-**The name appears twice.** Lines 42 and 80. There are two navigation bars —
+**The name appears twice.** Lines 49 and 87. There are two navigation bars —
 one shows on desktop, the other on phones — so changing one leaves the other
 stale.
 
 **Editing the nav means editing it twice too.** The desktop links start at
-line 44 and the mobile links at line 122. Both lists need the same items.
+line 51 and the mobile links at line 129. Both lists need the same items.
 
 ## Adding a project
 
 Projects sit in rows of two. Copy an existing `details-container` block
-(lines 423–481, the NBA Hangman card, is a complete simple one) and paste
+(lines 430–488, the NBA Hangman card, is a complete simple one) and paste
 it inside an `about-containers` div, then change four things: the image
 path, the `<h2>` title, the link URLs, and the category.
 
 The category is the `data-category="games"` on the card's first line. It
 decides which filter tab the card shows under — `games` or `tools`; every
 card shows under **All**. To add a new tab, copy one of the three buttons on
-lines 350–352 and give it a new `data-filter` word, then use that same word
+lines 357–359 and give it a new `data-filter` word, then use that same word
 as the `data-category` of the cards that belong to it. Nothing else needs
 changing — the sliding highlight measures the tabs itself.
 
@@ -152,6 +153,11 @@ between them, which is a slow load on phone data. To convert one:
 python3 -c "from PIL import Image; im=Image.open('in.png'); im.save('out.webp','WEBP',quality=82)"
 ```
 
+**The share picture.** `assets/share.jpg` is what people see when the link is
+texted or posted, and `assets/apple-touch-icon.png` is the Home Screen icon. If
+your name, job title, portrait or colours change, run
+`python3 docs/share-image.py` to draw both again.
+
 Icons are PNG and only need to be ~128px, since they display at 32px.
 
 ## Changing how it looks
@@ -174,7 +180,7 @@ Below that the file follows the page: nav, hero, cards, experience,
 projects, contact, footer. A few things worth knowing:
 
 - Fonts are **Manrope** (headings and body) and **JetBrains Mono** (the small
-  uppercase labels and skill tags), loaded in `index.html` line 22.
+  uppercase labels and skill tags), loaded in `index.html` line 29.
 - Buttons are `.btn-color-1` (filled) and `.btn-color-2` (outlined).
 - `.title` is every big section heading; `.section__text__p1` is every small
   mono label above one.
@@ -239,6 +245,23 @@ var CACHE_TTL = 10 * 60 * 1000;   // how long before it refetches
   showing a broken page
 - Keeps both canvases `pointer-events: none` so the page stays fully clickable
   underneath the rain
+- Asks an iPhone to share its tilt only when the button is tapped, because
+  Apple allows nothing else. If you come back with the sky already on, turn it
+  off and on to get the tilt
+
+## Tests
+
+GitHub opens the site in Safari's engine and in Chromium at iPhone size on every
+pull request. It presses the main buttons, looks for errors, sideways scrolling
+and targets under 44px, and checks the share picture. Nothing leaves the test
+machine, so the contact form, the weather service and the crash log are never
+used. To run it yourself:
+
+```bash
+npm install --no-save --no-package-lock --prefix tests playwright@1
+tests/node_modules/.bin/playwright install webkit chromium
+node --test tests/*.test.mjs
+```
 
 ## Deploying
 
@@ -258,3 +281,17 @@ Its tag sits on line 8 of `index.html`, in what was an empty line, so the line n
 ## Change log
 
 - **2026-12-30** — Added the crash log: `signals.js` and its tag in `index.html`.
+- **2027-01-01** — Phone and sharing pass:
+  - A shared link now shows a picture (`assets/share.jpg`), and the site has an
+    iPhone Home Screen icon. `docs/share-image.py` draws both.
+  - Every button and link can be hit with a 44px fingertip, including the menu
+    button. The look is the same, apart from a little more room between the
+    footer links, the two contact links and the social icons on a phone.
+  - Turning on weather mode asks an iPhone for its tilt, so the sky can move with
+    the phone. With reduced motion on, the still sky no longer goes blank when
+    the window changes size.
+  - The NBA Hangman and QR Code Generator cards describe version 2.0 of each.
+    "Trouble-shooting" says "Experienced" like the others. The nav blur works in
+    older Safari.
+  - Added tests (see "Tests"). `index.html` grew by seven lines, so the line
+    numbers above moved.
