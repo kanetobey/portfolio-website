@@ -215,6 +215,7 @@ nav {
   padding: 1.1rem 1.5rem;
   background: var(--nav-bg);
   backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -294,6 +295,26 @@ nav {
     border-color var(--t-base) var(--ease), transform var(--t-slow) var(--ease-spring);
 }
 
+/* TAP TARGETS — a finger needs 44px. Anything drawn smaller than that gets an
+   invisible ::before that reaches further than the control looks, so nothing
+   on screen moves. */
+.theme-toggle::before,
+.weather-toggle::before,
+.project-unflip::before,
+.weather-hud__more::before,
+.nav-links a::before,
+#socials-container a::before,
+.contact-info-container p a::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+
+.nav-links a::before,
+.contact-info-container p a::before {
+  inset: -13px -4px;
+}
+
 .theme-toggle:hover,
 .weather-toggle:hover {
   background: var(--accent-wash);
@@ -362,12 +383,14 @@ nav {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: 18px;
-  width: 26px;
+  /* a 44px tap target around 26x18 of lines; the margin gives the space back */
+  height: 44px;
+  width: 44px;
+  padding: 13px 9px;
+  margin: -13px -9px;
   cursor: pointer;
   background: none;
   border: none;
-  padding: 0;
 }
 
 .hamburger-icon span {
@@ -601,8 +624,16 @@ section {
 
 #socials-container {
   display: flex;
-  gap: 1rem;
+  gap: 1.25rem;  /* 44px from one icon to the next */
   margin-top: 1.75rem;
+}
+
+#socials-container a {
+  position: relative;
+}
+
+#socials-container a::before {
+  inset: -10px;
 }
 
 /* the icon files are black artwork on transparent, so they have to be
@@ -899,6 +930,7 @@ article p {
 }
 
 .project-btn {
+  min-height: 2.75rem;  /* a 44px tap target */
   padding: 0.6rem 1.25rem;
   font-size: 0.85rem;
 }
@@ -1066,7 +1098,7 @@ article p {
 
 .project-card__back {
   position: absolute;
-  inset: 0;
+  inset: 0 0 -0.9rem;
   transform: rotateY(180deg);
   overflow-y: auto;
   text-align: left;
@@ -1179,6 +1211,11 @@ html.js [data-reveal].is-revealed {
   }
 }
 
+/* this corner is the edge of a scrolling box, so the reach goes inwards */
+.project-unflip::before {
+  inset: -1px -1px -13px -13px;
+}
+
 .project-unflip svg {
   height: 1rem;
   width: 1rem;
@@ -1248,11 +1285,14 @@ html.js [data-reveal].is-revealed {
 
 .project-back__foot {
   margin-top: auto;
-  padding-top: 0.9rem;
   border-top: 1px solid var(--line);
 }
 
+/* padded to a 44px tap target; the card back reaches down by as much as the
+   padding below, so the words stay where they were */
 .project-back__foot a {
+  display: block;
+  padding: 0.9rem 0;
   font-family: var(--mono);
   font-size: 0.72rem;
   font-weight: 700;
@@ -1427,6 +1467,10 @@ html.js [data-reveal].is-revealed {
 
 .contact-info-container p {
   font-size: 0.95rem;
+}
+
+.contact-info-container p a {
+  position: relative;
 }
 
 .contact-info-container .icon {
@@ -1853,6 +1897,7 @@ footer nav {
   position: static;
   background: none;
   backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border: none;
   justify-content: center;
   padding: 0 0 1.25rem;
@@ -1990,7 +2035,8 @@ footer p {
 .weather-hud__slider input {
   display: block;
   width: 100%;
-  margin-top: 0.4rem;
+  height: 2.75rem;  /* a 44px tap target, its slack taken back by the margins */
+  margin: -0.35rem 0 -0.8rem;
   accent-color: var(--accent);
   cursor: pointer;
 }
@@ -2008,6 +2054,10 @@ footer p {
   background: none;
   color: var(--accent);
   cursor: pointer;
+}
+
+.weather-hud__more::before {
+  inset: -6px;
 }
 
 .weather-hud__chev {
