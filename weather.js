@@ -694,15 +694,20 @@
       if (!state.on) return;
       state.lastFrame = 0;
       if (reduceMotion) {
-        // one static frame, no loop
-        drawSky(el.skyCtx, window.innerWidth, window.innerHeight, 0);
-        drawWeather(el.fxCtx, window.innerWidth, window.innerHeight, 0, 0);
+        drawStill();
         updateClock();
         setInterval(updateClock, 1000);
       } else if (!state.raf) {
         state.raf = requestAnimationFrame(frame);
       }
     });
+  }
+
+  // reduced motion: one static frame, no loop. Resizing wipes a canvas, so
+  // this runs again after that.
+  function drawStill() {
+    drawSky(el.skyCtx, window.innerWidth, window.innerHeight, 0);
+    drawWeather(el.fxCtx, window.innerWidth, window.innerHeight, 0, 0);
   }
 
   function disable() {
@@ -736,7 +741,20 @@
     }
   }
 
-  function toggle() { state.on ? disable() : enable(); }
+  function toggle() {
+    if (state.on) return disable();
+    askForTilt();
+    enable();
+  }
+
+  // An iPhone only reports its tilt after the visitor allows it, and only a
+  // tap may ask. Other phones have nothing to ask. A visit that starts with the
+  // sky already on has had no tap, so it has no tilt until the button is used.
+  function askForTilt() {
+    if (reduceMotion || typeof DeviceOrientationEvent === "undefined") return;
+    if (typeof DeviceOrientationEvent.requestPermission !== "function") return;
+    DeviceOrientationEvent.requestPermission().catch(function () {});
+  }
 
   /* ----------------------------------------------------------------------
      Wiring
@@ -783,6 +801,7 @@
       el.skyCtx = sizeCanvas(el.sky);
       el.fxCtx = sizeCanvas(el.fx);
       rebuild();
+      if (reduceMotion && state.data) drawStill();
     }, 150);
   });
 

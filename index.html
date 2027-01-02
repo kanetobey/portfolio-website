@@ -11,8 +11,15 @@
     <meta property="og:description" content="Projects, experience, and contact details.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://kanetobey-portfolio.netlify.app">
+    <!-- the picture has to be a full address; docs/share-image.py draws it -->
+    <meta property="og:image" content="https://kanetobey-portfolio.netlify.app/assets/share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Kane Tobey, Information Technology Professional, beside his profile picture">
+    <meta name="twitter:card" content="summary_large_image">
 
     <link rel="icon" href="./assets/AiProfilePic2Circles.webp">
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 
     <meta name="theme-color" content="#faf9f6">
 
@@ -284,7 +291,7 @@
                             <img src="./assets/checkmark.png" alt="" aria-hidden="true" class="icon" />
                             <div>
                                 <h3>Trouble-shooting</h3>
-                                <p>Experience</p>
+                                <p>Experienced</p>
                             </div>
                         </article>
                         <article>
@@ -460,7 +467,7 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
             <p class="project-back__eyebrow">NBA Hangman</p>
-            <p class="project-back__lede">Classic hangman with NBA teams &mdash; guess the name one letter at a time before five chances run out.</p>
+            <p class="project-back__lede">Hangman with NBA teams or all-time players &mdash; guess the name before six fouls end the round.</p>
             <dl class="project-back__rows">
             <div class="project-row">
               <dt>Stack</dt>
@@ -468,11 +475,11 @@
             </div>
             <div class="project-row">
               <dt>How it works</dt>
-              <dd>A shuffled team list feeds each round; the board, win&ndash;loss record and remaining chances update straight in the DOM.</dd>
+              <dd>Tap or type letters. Two hints: a scouting report, then a free letter. Streaks and clean rounds score more.</dd>
             </div>
             <div class="project-row">
               <dt>Under the hood</dt>
-              <dd>A Fisher&ndash;Yates shuffle deals every team once before any repeats, and the on-screen keyboard colours each guess right or wrong.</dd>
+              <dd>A Fisher&ndash;Yates shuffle deals every name once before any repeats; your record, streak and points are kept in localStorage.</dd>
             </div>
             </dl>
             <p class="project-back__foot"><a href="https://nbahangman.netlify.app/" target="_blank" rel="noopener noreferrer">Open the live demo &rarr;</a></p>
@@ -533,7 +540,7 @@
             </div>
             <div class="project-row">
               <dt>Under the hood</dt>
-              <dd>Style presets, a generation history kept in localStorage, and PNG export rendered at 1024px.</dd>
+              <dd>Style presets, a contrast check, recent codes kept in localStorage, and PNG, SVG or JPEG export up to 4096px.</dd>
             </div>
             </dl>
             <p class="project-back__foot"><a href="https://qr-code-makr.netlify.app/" target="_blank" rel="noopener noreferrer">Open the live demo &rarr;</a></p>

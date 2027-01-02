@@ -1,0 +1,29 @@
+# Opens the site in Safari's engine and in Chromium, at iPhone size, on every
+# pull request. It is served from the test machine and can't reach anything
+# else, so no test touches the live site.
+name: checks
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SHOTS: ${{ github.workspace }}/shots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save --no-package-lock --prefix tests playwright@1
+      - run: tests/node_modules/.bin/playwright install --with-deps webkit chromium
+      - run: mkdir -p shots && node --test --test-reporter=spec tests/*.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots
+          retention-days: 7
