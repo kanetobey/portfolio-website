@@ -17,19 +17,12 @@ jobs:
       SHOTS: ${{ github.workspace }}/shots
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm install --no-save --no-package-lock --prefix tests playwright@1
       - run: tests/node_modules/.bin/playwright install --with-deps webkit chromium
-      # TEMP: the same checks on the old code, to see them fail
-      - run: mkdir -p shots/old && git worktree add /tmp/old origin/main && (SHOTS=$PWD/shots/old SITE=/tmp/old node --test --test-reporter=spec tests/*.test.mjs && exit 1 || echo "OLD CODE FAILED AS EXPECTED")
       - run: mkdir -p shots && node --test --test-reporter=spec tests/*.test.mjs
-      # TEMP: pictures in the log
-      - if: always()
-        run: for f in shots/*.jpg shots/old/*.jpg; do echo "@@PIC $f"; base64 -w 4000 $f; echo "@@END"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

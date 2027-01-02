@@ -17,4 +17,4 @@ docs/feature-log/*-log.html
 # Installed for the tests, never committed
 tests/node_modules/
 tests/package*.json
-shots/
+/shots/
