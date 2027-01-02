@@ -61,13 +61,16 @@ export async function open(browser, url, { answer = () => null, before = null, .
   return page;
 }
 
-// How far the page can be dragged sideways. It should be 0.
+// What makes the page wider than the screen, so that it can be dragged
+// sideways. Empty when nothing does.
 export const sideways = page => page.evaluate(() => {
-  const root = document.scrollingElement;
+  const root = document.scrollingElement, width = document.documentElement.clientWidth;
   root.scrollTo({ left: 500, behavior: 'instant' });
   const moved = root.scrollLeft;
   root.scrollTo({ left: 0, behavior: 'instant' });
-  return Math.max(moved, root.scrollWidth - document.documentElement.clientWidth);
+  if (!moved && root.scrollWidth <= width) return [];
+  const wide = [...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > width + 0.5);
+  return [`${width}px screen, ${root.scrollWidth}px page`, ...wide.map(el => `${el.tagName.toLowerCase()}.${el.getAttribute('class')}`).slice(0, 8)];
 });
 
 // The controls a fingertip can miss. A 44px target answers 21px out from its

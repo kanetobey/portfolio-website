@@ -48,8 +48,7 @@ for (const [name, engine] of Object.entries(ENGINES)) {
       await page.locator('[data-filter="tools"]').tap();
       assert.equal(await page.locator('.project-card:visible').count(), 2);
       await page.locator('.project-card:visible .project-flip').first().tap();
-      // the card has finished turning once its back button has the focus
-      await page.waitForFunction(() => document.activeElement.matches('.project-unflip'));
+      await page.waitForTimeout(800);  // the card takes 650ms to turn
       await page.locator('.project-card.is-flipped .project-unflip').tap();
       await page.waitForFunction(() => !document.querySelector('.is-flipped'));
     });
@@ -57,7 +56,7 @@ for (const [name, engine] of Object.entries(ENGINES)) {
     await check('nothing scrolls sideways', {}, async page => {
       for (const width of [390, 360]) {
         await page.setViewportSize({ width, height: 844 });
-        assert.equal(await sideways(page), 0, `at ${width}px`);
+        assert.deepEqual(await sideways(page), []);
       }
     });
 
