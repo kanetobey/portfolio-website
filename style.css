@@ -310,9 +310,12 @@ nav {
   inset: -5px;
 }
 
-.nav-links a::before,
-.contact-info-container p a::before {
+.nav-links a::before {
   inset: -13px -4px;
+}
+
+.contact-info-container p a::before {
+  inset: -13px 0;  /* the copy button starts right beside it */
 }
 
 .theme-toggle:hover,
@@ -567,6 +570,7 @@ section {
   font-family: var(--sans);
   font-size: 0.92rem;
   font-weight: 600;
+  min-height: 2.75rem;  /* a 44px tap target */
   padding: 0.8rem 1.6rem;
   border-radius: 100px;
   cursor: pointer;
@@ -930,7 +934,6 @@ article p {
 }
 
 .project-btn {
-  min-height: 2.75rem;  /* a 44px tap target */
   padding: 0.6rem 1.25rem;
   font-size: 0.85rem;
 }

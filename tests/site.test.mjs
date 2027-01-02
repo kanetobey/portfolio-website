@@ -48,6 +48,8 @@ for (const [name, engine] of Object.entries(ENGINES)) {
       await page.locator('[data-filter="tools"]').tap();
       assert.equal(await page.locator('.project-card:visible').count(), 2);
       await page.locator('.project-card:visible .project-flip').first().tap();
+      // the card has finished turning once its back button has the focus
+      await page.waitForFunction(() => document.activeElement.matches('.project-unflip'));
       await page.locator('.project-card.is-flipped .project-unflip').tap();
       await page.waitForFunction(() => !document.querySelector('.is-flipped'));
     });
@@ -76,7 +78,7 @@ for (const [name, engine] of Object.entries(ENGINES)) {
         console.log(`# ${name} ${title}: ${extra}px past the card`);
         if (!/Cuh Golf/.test(title)) assert.deepEqual(await smallTargets(page, '.is-flipped .project-card__back :is(a, button)'), []);
         if (/NBA|QR/.test(title)) {
-          await card.scrollIntoViewIfNeeded();
+          await page.waitForTimeout(300);
           await shot(page, `${name}-card-${title.slice(0, 2)}`);
           assert.equal(extra, 0, title);
         }
@@ -132,12 +134,11 @@ test('a shared link has a picture, and a Home Screen has an icon', async () => {
 test('older Safari gets its own name for the blur', async () => {
   const css = await read('style.css');
   for (const [rule] of css.matchAll(/[^{}]*\{[^{}]*\}/g)) {
-    if (/[^-]backdrop-filter:/.test(rule)) assert.match(rule, /-webkit-backdrop-filter:/);
+    if (/[^-]backdrop-filter:/.test(rule)) assert.ok(rule.includes('-webkit-backdrop-filter:'), rule.split('{')[0].trim().split('\n').pop());
   }
 });
 
 test('the cards describe what the live projects are now', async () => {
   const html = await read('index.html');
-  assert.doesNotMatch(html, /five chances|1024px/);
-  assert.doesNotMatch(html, /<p>Experience<\/p>/);
+  for (const gone of ['five chances', '1024px', '<p>Experience</p>']) assert.ok(!html.includes(gone), gone);
 });
